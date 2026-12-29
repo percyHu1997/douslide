@@ -6,7 +6,7 @@
     <title>抖滑 · 抖音网页版触屏手势助手</title>
     <meta
       name="description"
-      content="用触屏电脑刷抖音，滑动切换视频，长按两倍速，横拖调节进度。下载抖滑，查看 Chrome 和 Edge 图文安装教程。"
+      content="用触屏电脑刷抖音，滑动切换视频，长按两倍速，横拖调节进度。下载抖滑，查看 Chrome、Edge、360、QQ 等浏览器的安装指引。"
     />
     <meta name="theme-color" content="#0c1016" />
     <link rel="icon" href="logo.png" />
@@ -26,7 +26,7 @@
         <div class="intro">
           <div class="eyebrow"><i></i> 抖音网页版触屏助手</div>
           <h1>在电脑上，<br />用手指<span>刷抖音</span></h1>
-          <p>上滑换视频，长按开倍速，横拖调进度。<br />为触屏电脑设计，支持 Chrome 和 Edge。</p>
+          <p>上滑换视频，长按开倍速，横拖调进度。<br />为触屏电脑设计，适用于兼容扩展的桌面浏览器。</p>
           <div class="actions">
             <a class="primary download" href="https://github.com/percyHu1997/douslide/releases/latest"
               ><svg
@@ -85,7 +85,15 @@
       <section id="install" class="wrap block">
         <div class="kicker">02　/　安装</div>
         <h2>把抖滑装进浏览器</h2>
-        <p>安装前请确认电脑支持触控，浏览器允许加载本地扩展。以下为操作示意，按钮名称可能因版本而异。</p>
+        <p>Chrome（macOS）已实测。其他桌面浏览器需支持 Manifest V3 和本地加载，双核浏览器请切换到极速模式。</p>
+        <details class="domestic">
+          <summary>360、QQ、搜狗、2345、夸克怎么装？</summary>
+          <p><strong>360 安全 / 极速 X</strong>　从浏览器菜单查找「扩展管理」。</p>
+          <p><strong>QQ / 2345 加速</strong>　查找「应用中心」或「扩展管理」。</p>
+          <p><strong>搜狗高速</strong>　进入「应用中心」，选择「管理扩展程序」。</p>
+          <p><strong>夸克 PC / 其他 Chromium 浏览器</strong>　在设置中搜索「扩展」。</p>
+          <p>以上版本尚未实测。用对应入口替代第 2 步，开启开发者模式。若没有加载本地文件夹的选项，当前版本无法按此方法安装。无需关闭安全防护。</p>
+        </details>
         <div class="steps">
           <article>
             <img
@@ -109,7 +117,7 @@
               alt="打开扩展管理页，开启开发者模式，选择加载已解压的扩展程序"
             />
             <h3>2. 打开扩展管理页</h3>
-            <p>复制对应地址，粘贴到浏览器地址栏并回车，打开「开发者模式」。</p>
+            <p>复制地址到浏览器地址栏并回车，开启「开发者模式」。</p>
             <button class="copy" data-address="chrome://extensions/">
               <code>chrome://extensions/</code><span>复制</span>
             </button>

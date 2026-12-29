@@ -28,17 +28,23 @@ const chrome = {
   runtime: {
     id: 'test',
     getManifest: () => ({ version: '1.9.0' }),
-    sendMessage: async () => result,
+    sendMessage: (msg, cb) => cb(result),
   },
   storage: {
     local: {
-      get: async () => ({ autoUpdateCheck: setting }),
-      set: async (o) => (setting = o.autoUpdateCheck),
+      get: (defaults, cb) => cb({ autoUpdateCheck: setting }),
+      set: (o, cb) => {
+        setting = o.autoUpdateCheck;
+        cb();
+      },
     },
   },
 };
 const install = vm.runInNewContext(
-  fs.readFileSync('extension/update-menu.js', 'utf8') + ';installUpdateMenu',
+  fs.readFileSync('extension/compat.js', 'utf8') +
+    '\n' +
+    fs.readFileSync('extension/update-menu.js', 'utf8') +
+    ';installUpdateMenu',
   { chrome },
 );
 (async () => {

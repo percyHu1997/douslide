@@ -1,4 +1,5 @@
 // Only public release metadata is read. Never use remote code or remote link targets.
+importScripts('compat.js');
 const latestAPI = 'https://api.github.com/repos/percyHu1997/douslide/releases/latest';
 const day = 86400000;
 let pending;
@@ -22,7 +23,7 @@ function stableRelease(data) {
   return match[1];
 }
 async function check(manual) {
-  const { autoUpdateCheck, releaseCache: c } = await chrome.storage.local.get({
+  const { autoUpdateCheck, releaseCache: c } = await douCall(chrome.storage.local, 'get', {
     autoUpdateCheck: true,
     releaseCache: {},
   });
@@ -32,20 +33,24 @@ async function check(manual) {
   if (!pending) {
     pending = (async () => {
       let result;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
       try {
         const response = await fetch(latestAPI, {
           cache: 'no-store',
           credentials: 'omit',
           referrerPolicy: 'no-referrer',
           redirect: 'error',
-          signal: AbortSignal.timeout(8000),
+          signal: controller.signal,
         });
         if (!response.ok) throw Error('Release lookup failed');
         result = { time: Date.now(), version: stableRelease(await response.json()) };
       } catch {
         result = { time: Date.now(), failed: true, version: c.version };
+      } finally {
+        clearTimeout(timer);
       }
-      await chrome.storage.local.set({ releaseCache: result });
+      await douCall(chrome.storage.local, 'set', { releaseCache: result });
       return result;
     })().finally(() => {
       pending = null;

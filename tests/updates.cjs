@@ -21,8 +21,11 @@ const chrome = {
   },
   storage: {
     local: {
-      get: async (defaults) => ({ ...defaults, ...cache }),
-      set: async (value) => Object.assign(cache, value),
+      get: (defaults, cb) => cb({ ...defaults, ...cache }),
+      set: (value, cb) => {
+        Object.assign(cache, value);
+        cb();
+      },
     },
   },
 };
@@ -34,8 +37,11 @@ const fetch = async (url, opts) => {
   return { ok: !failed, json: async () => release };
 };
 const { stableRelease, newer } = vm.runInNewContext(
-  fs.readFileSync('extension/updates.js', 'utf8') + ';({stableRelease,newer})',
-  { chrome, fetch, AbortSignal },
+  fs.readFileSync('extension/compat.js', 'utf8') +
+    '\n' +
+    fs.readFileSync('extension/updates.js', 'utf8') +
+    ';({stableRelease,newer})',
+  { chrome, fetch, AbortController, setTimeout, clearTimeout, importScripts() {} },
 );
 assert(!newer('1.8.0', '1.9.0'));
 assert(!newer('1.9.0', '1.9.0'));

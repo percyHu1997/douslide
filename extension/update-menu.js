@@ -20,7 +20,10 @@ function installUpdateMenu(ui, wake) {
     button.disabled = true;
     if (manual) status.textContent = '正在检查 GitHub 发布版本…';
     try {
-      const result = await chrome.runtime.sendMessage({ type: 'douslide-check', manual });
+      const result = await douCall(chrome.runtime, 'sendMessage', {
+        type: 'douslide-check',
+        manual,
+      });
       if (currentRun !== generation || result.disabled) return;
       if (result.failed && manual) {
         status.textContent = '检查失败，请稍后重试';
@@ -44,7 +47,7 @@ function installUpdateMenu(ui, wake) {
   button.onclick = () => run(true);
   auto.onclick = async () => {
     const on = auto.getAttribute('aria-pressed') !== 'true';
-    await chrome.storage.local.set({ autoUpdateCheck: on });
+    await douCall(chrome.storage.local, 'set', { autoUpdateCheck: on });
     showAuto(on);
     if (on) {
       status.textContent = '';
@@ -57,8 +60,10 @@ function installUpdateMenu(ui, wake) {
       $('#pill').removeAttribute('data-update');
     }
   };
-  chrome.storage.local.get({ autoUpdateCheck: true }).then(({ autoUpdateCheck: on }) => {
-    showAuto(on);
-    if (on) run();
-  });
+  douCall(chrome.storage.local, 'get', { autoUpdateCheck: true }).then(
+    ({ autoUpdateCheck: on }) => {
+      showAuto(on);
+      if (on) run();
+    },
+  );
 }

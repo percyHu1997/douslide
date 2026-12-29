@@ -89,7 +89,7 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     $('#scrub b').textContent = opts.scrub ? '开' : '关';
     $('#dist b').textContent = { 36: '高', 52: '标准', 80: '低' }[opts.dist];
   }
-  chrome.storage.local.get(opts).then((o) => {
+  douCall(chrome.storage.local, 'get', opts).then((o) => {
     opts = o;
     render();
     wake();
@@ -98,7 +98,7 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
   for (const k of ['on', 'speed', 'scrub', 'dist', 'hide'])
     $('#' + k).onclick = () => {
       opts[k] = k === 'dist' ? { 36: 52, 52: 80, 80: 36 }[opts.dist] : !opts[k];
-      if (chrome.runtime?.id) chrome.storage.local.set(opts);
+      if (chrome.runtime?.id) douCall(chrome.storage.local, 'set', opts);
       render();
       wake();
     };
@@ -495,7 +495,7 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
       commentsBox.closest('#relatedVideoCard') || find('#relatedVideoCard') || commentsBox;
     const tab = commentTab() || find('[role="tab"]', card);
     const x =
-      find('svg:has(path[d^="M22.133 23.776"])', card) ||
+      find('svg path[d^="M22.133 23.776"]', card)?.closest('svg') ||
       find(
         '[aria-label="关闭评论"],[aria-label="关闭"],[title="关闭"],[data-e2e="close-comment"]',
         card,
@@ -546,7 +546,8 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     wake();
     toast('已锁定 2× · 点 2× 恢复', 1250);
   }
-  const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionOK = () =>
+    CSS.supports('translate', '0px') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   function followVideo(a, dy) {
     if (!a.video || !motionOK()) return;
     const v = a.video;
@@ -714,12 +715,14 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     tip.hidden = true;
     positionGuide();
     guide.showModal();
-    if (chrome.runtime?.id) chrome.storage.local.set({ zoneGuideSeen: true });
+    if (chrome.runtime?.id) douCall(chrome.storage.local, 'set', { zoneGuideSeen: true });
   }
   $('#help').onclick = showGuide;
   $('#gotIt').onclick = () => guide.close();
   guide.onclose = () => wake();
-  chrome.storage.local.get({ zoneGuideSeen: false }).then((o) => (pendingGuide = !o.zoneGuideSeen));
+  douCall(chrome.storage.local, 'get', { zoneGuideSeen: false }).then(
+    (o) => (pendingGuide = !o.zoneGuideSeen),
+  );
   setInterval(() => {
     if (guide.open) {
       positionGuide();

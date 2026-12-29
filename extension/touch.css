@@ -63,3 +63,8 @@ video.dt-zoom {
   visibility: visible !important;
   pointer-events: auto !important;
 }
+@supports not (scale: 1) {
+  video.dt-zoom {
+    transform: scale(var(--dt-scale)) !important;
+  }
+}

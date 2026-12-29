@@ -364,3 +364,16 @@ footer {
     padding: 40px 0;
   }
 }
+.domestic {
+  margin-top: 18px;
+  border-left: 2px solid var(--green);
+  padding-left: 16px;
+}
+.domestic summary {
+  cursor: pointer;
+  color: var(--green);
+  padding: 10px 0;
+}
+.domestic p {
+  margin: 6px 0;
+}
