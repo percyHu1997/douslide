@@ -1,6 +1,6 @@
 <img src="extension/icons/128.png" width="80" alt="抖滑图标">
 
-# 抖滑
+# 抖滑 · 抖音网页版触屏手势增强插件
 
 [![最新版本](https://img.shields.io/github/v/release/percyHu1997/douslide?label=Release&color=1b9382)](https://github.com/percyHu1997/douslide/releases/latest)
 [![GitHub 发布附件累计下载](https://img.shields.io/github/downloads/percyHu1997/douslide/total?label=Downloads&color=2177bc)](https://github.com/percyHu1997/douslide/releases)
@@ -11,7 +11,13 @@
 
 在触屏电脑上刷抖音网页版，手指从哪里按下，就决定了这次手势的用途。独立开发的第三方扩展，与抖音官方无关联。
 
-[下载发布包](https://github.com/percyHu1997/douslide/releases/latest) · [隐私说明](PRIVACY.md) · [开发指南](docs/DEVELOPMENT.md) · [更新记录](CHANGELOG.md)
+[直接下载 ZIP](https://percyhu1997.github.io/douslide/douslide.zip) · [安装油猴脚本](https://percyhu1997.github.io/douslide/douslide.user.js) · [隐私说明](PRIVACY.md) · [开发指南](docs/DEVELOPMENT.md) · [更新记录](CHANGELOG.md)
+
+## 选一种方式安装
+
+- 已安装篡改猴等支持 GM 接口的脚本管理器，可直接打开上方油猴脚本，确认安装后刷新抖音。脚本管理器负责更新，可从抖滑菜单清除设置。
+- 想用浏览器扩展，下载 ZIP 并按下方教程解压加载。请勿同时启用两种版本。
+- [15 秒手势动画](https://percyhu1997.github.io/douslide/demo.mp4) · [触屏滑动切视频](https://percyhu1997.github.io/douslide/touch.html) · [长按两倍速](https://percyhu1997.github.io/douslide/speed.html) · [精细调进度](https://percyhu1997.github.io/douslide/seek.html)
 
 ## 手势分区指南
 
@@ -56,7 +62,7 @@
 
 ## 更新抖滑
 
-从 1.9.0 起，扩展在打开抖音时检查 GitHub 的最新稳定版，自动检查间隔至少为 24 小时。更新提示显示在「抖滑」菜单顶部。可在菜单中关闭「每日自动检查」，或随时点「检查更新」。网络异常时仍可使用手势。
+从 1.9.0 起，GitHub 版扩展在打开抖音时检查 GitHub 的最新稳定版，自动检查间隔至少为 24 小时。更新提示显示在「抖滑」菜单顶部。可在菜单中关闭「每日自动检查」，或随时点「检查更新」。网络异常时仍可使用手势。
 
 先备份原安装目录，再将 [最新版扩展 ZIP](https://github.com/percyHu1997/douslide/releases/latest) 的内容解压到原目录，在扩展管理页点击「重新加载」，最后刷新抖音。无需卸载。旧版 1.8.0 需要手动完成这次更新才能收到后续提醒。
 

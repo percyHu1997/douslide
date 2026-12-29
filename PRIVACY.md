@@ -1,6 +1,6 @@
 # 抖滑隐私说明
 
-适用于 1.9.0。抖滑是独立开发的第三方扩展。
+适用于 1.9.1 浏览器扩展与油猴脚本。抖滑是独立开发的第三方扩展。
 
 ## 页面访问与用途
 
@@ -8,13 +8,15 @@
 
 ## 本地数据
 
-仅申请 storage 权限。通过 chrome.storage.local 保存手势开关、灵敏度、自动隐藏偏好、指南显示状态、自动检查偏好及最近一次版本检查时间、状态与版本号。最近几次手势的类型与结果仅用于当前页面的输入提示，刷新后即清除。扩展不保存视频、账号资料、浏览记录或输入框内容。
+浏览器扩展仅申请 storage 权限。通过 chrome.storage.local 保存手势开关、灵敏度、自动隐藏偏好、指南显示状态、自动检查偏好及最近一次版本检查时间、状态与版本号。最近几次手势的类型与结果仅用于当前页面的输入提示，刷新后即清除。扩展不保存视频、账号资料、浏览记录或输入框内容。
+
+油猴版仅使用脚本管理器的 GM_getValue、GM_setValue、GM_deleteValue 和 GM_addStyle 接口，在管理器内保存偏好和指南状态、注入本地样式。点击抖滑菜单的「清除脚本设置」可删除偏好。油猴版不主动访问 GitHub，管理器可能根据自己的更新设置发起请求。
 
 ## 版本检查
 
-打开抖音时，扩展后台默认每 24 小时最多自动请求一次 GitHub 公共接口 https://api.github.com/repos/percyHu1997/douslide/releases/latest 。手动点「检查更新」会立即请求。可在抖滑菜单关闭「每日自动检查」。
+打开抖音时，GitHub 版扩展后台默认每 24 小时最多自动请求一次 GitHub 公共接口 https://api.github.com/repos/percyHu1997/douslide/releases/latest 。手动点「检查更新」会立即请求。可在抖滑菜单关闭「每日自动检查」。
 
-GitHub 会收到正常网络请求包含的 IP 地址、浏览器请求头等信息。请求不带凭据、来源页面地址、观看内容、手势、用户标识或本地偏好。扩展仅解析最新稳定版本号和安装包是否存在。不会自动下载或安装更新。官网由 GitHub Pages 托管，同样使用该公开接口显示下载入口。参阅 [GitHub 隐私声明](https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement)。
+GitHub 会收到正常网络请求包含的 IP 地址、浏览器请求头等信息。请求不带凭据、来源页面地址、观看内容、手势、用户标识或本地偏好。扩展仅解析最新稳定版本号和安装包是否存在。不会自动下载或安装更新。官网由 GitHub Pages 托管，使用 GitHub 公开发布列表显示版本、下载入口及各版 ZIP 的下载总次数。官网未添加跟踪脚本，下载次数不等于安装人数。参阅 [GitHub 隐私声明](https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement)。
 
 ## 传输与删除
 

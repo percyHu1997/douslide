@@ -1,0 +1,20 @@
+name: 手势或安装问题
+description: 反馈设备兼容性或安装失败
+body:
+  - type: markdown
+    attributes:
+      value: 请勿提交账号、邮箱、登录信息或含个人信息的截图。
+  - type: input
+    attributes:
+      label: 设备、操作系统和浏览器版本
+      placeholder: 例如 Surface Pro，Windows 11，Edge 版本号
+  - type: input
+    attributes:
+      label: 抖滑版本与安装方式
+      placeholder: 例如 1.9.1，ZIP 或油猴
+  - type: textarea
+    attributes:
+      label: 操作步骤、期望结果和实际表现
+      description: 如果菜单可打开，请附上底部的输入检测结果。
+    validations:
+      required: true
