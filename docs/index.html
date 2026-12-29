@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>抖滑 · 抖音网页版触屏手势助手</title>
+    <meta
+      name="description"
+      content="用触屏电脑刷抖音，滑动切换视频，长按两倍速，横拖调节进度。下载抖滑，查看 Chrome 和 Edge 图文安装教程。"
+    />
+    <meta name="theme-color" content="#0c1016" />
+    <link rel="icon" href="logo.png" />
+    <link rel="stylesheet" href="site.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="#top"><img src="logo.png" alt="" width="39" height="39" />抖滑</a>
+        <a href="#gestures">手势</a><a href="#install">安装</a><a href="#update">更新</a>
+        <a class="git" href="https://github.com/percyHu1997/douslide">GitHub ↗</a>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="wrap hero">
+        <div class="intro">
+          <div class="eyebrow"><i></i> 抖音网页版触屏助手</div>
+          <h1>在电脑上，<br />用手指<span>刷抖音</span></h1>
+          <p>上滑换视频，长按开倍速，横拖调进度。<br />为触屏电脑设计，支持 Chrome 和 Edge。</p>
+          <div class="actions">
+            <a class="primary download" href="https://github.com/percyHu1997/douslide/releases/latest"
+              ><svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+              >下载抖滑 <span class="version"></span
+            ></a>
+            <a class="secondary" href="#install">安装教程 ↓</a>
+          </div>
+          <div class="meta">免费使用　·　GitHub 发布　·　非官方扩展</div>
+        </div>
+        <div class="preview">
+          <div class="device">
+            <div class="chrome"><i></i><i></i><i></i><span>douyin.com</span></div>
+            <div class="screen" data-mode="speed">
+              <div class="controls"><span>● 抖滑</span><span>2×</span><span>作者作品</span></div>
+              <div class="shade"></div>
+              <div class="pin"></div>
+              <div id="hint" aria-live="polite">按住 1.5 秒 · 2× 播放</div>
+              <div class="timeline"></div>
+            </div>
+          </div>
+          <div class="modes" aria-label="切换手势示意">
+            <button data-mode="speed" aria-pressed="true">长按倍速</button
+            ><button data-mode="swipe" aria-pressed="false">滑动切换</button
+            ><button data-mode="seek" aria-pressed="false">调节进度</button>
+          </div>
+        </div>
+      </section>
+      <section class="wrap block" id="gestures">
+        <div class="kicker">01　/　手势</div>
+        <h2>从哪里按下，就从哪里开始</h2>
+        <div class="split">
+          <a class="figure" href="guide.png" aria-label="放大手势分区指南"
+            ><img
+              src="guide.png"
+              alt="手势分区指南，左右各占两成，下方为微调区与进度条"
+              width="1280"
+              height="800"
+          /></a>
+          <div class="list">
+            <h3>画面中间</h3>
+            <p>上下滑切换视频，左滑看作者作品。展开后，左右滑都能收起。</p>
+            <h3>左右两侧各 20%</h3>
+            <p>按住 1.5 秒进入 2 倍速，松手恢复。想一直加速就向下滑锁定，再点 2× 恢复。</p>
+            <h3>底部进度区</h3>
+            <p>在进度条上方的窄带横拖，从当前时间快进或快退。在进度条上点按或拖动，直接跳到指定位置。</p>
+            <a href="menu.png">查看抖滑菜单 ↗</a>
+          </div>
+        </div>
+      </section>
+      <section id="install" class="wrap block">
+        <div class="kicker">02　/　安装</div>
+        <h2>把抖滑装进浏览器</h2>
+        <p>安装前请确认电脑支持触控，浏览器允许加载本地扩展。以下为操作示意，按钮名称可能因版本而异。</p>
+        <div class="steps">
+          <article>
+            <img
+              src="unzip.svg"
+              width="400"
+              height="240"
+              alt="解压 ZIP 文件，保留包含 manifest.json 的文件夹"
+            />
+            <h3>1. 下载并解压</h3>
+            <p>
+              <a class="download" href="https://github.com/percyHu1997/douslide/releases/latest"
+                >下载扩展 ZIP</a
+              >，解压到长期保留的文件夹。打开它应该直接看到 <code>manifest.json</code>。不要选择 Source code。
+            </p>
+          </article>
+          <article>
+            <img
+              src="extensions.svg"
+              width="400"
+              height="240"
+              alt="打开扩展管理页，开启开发者模式，选择加载已解压的扩展程序"
+            />
+            <h3>2. 打开扩展管理页</h3>
+            <p>复制对应地址，粘贴到浏览器地址栏并回车，打开「开发者模式」。</p>
+            <button class="copy" data-address="chrome://extensions/">
+              <code>chrome://extensions/</code><span>复制</span>
+            </button>
+            <button class="copy" data-address="edge://extensions/">
+              <code>edge://extensions/</code><span>复制</span>
+            </button>
+          </article>
+          <article>
+            <img src="loaded.svg" width="400" height="240" alt="加载后检查抖滑开关并刷新视频页面" />
+            <h3>3. 选择文件夹</h3>
+            <p>
+              点「加载已解压的扩展程序」或「加载解压缩的扩展」，选择第一步的文件夹。刷新<a
+                href="https://www.douyin.com/?recommend=1"
+                >抖音推荐页</a
+              >，点左上角「抖滑」查看指南。
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="update" class="wrap block">
+        <div class="kicker">03　/　更新</div>
+        <div class="split update">
+          <div>
+            <h2>有新版本，你来决定何时更新</h2>
+            <p>
+              从 1.9.0 起，打开抖音时每天最多自动检查一次 GitHub
+              稳定版。发现新版，抖滑按钮亮起绿点，菜单顶部会显示版本号。可以在菜单里关闭自动检查或点「检查更新」。
+            </p>
+            <ol>
+              <li>下载最新 ZIP 并解压，先备份原目录。</li>
+              <li>
+                将新版文件放回原安装目录，保持文件夹路径不变。确认 <code>manifest.json</code> 没有多嵌套一层。
+              </li>
+              <li>在扩展管理页找到抖滑，点「重新加载」并刷新抖音。无需卸载，原有偏好会保留。</li>
+            </ol>
+            <div class="actions">
+              <a class="primary download" href="https://github.com/percyHu1997/douslide/releases/latest"
+                >下载新版 <span class="version"></span></a
+              ><a href="https://github.com/percyHu1997/douslide/releases">版本记录 ↗</a>
+            </div>
+          </div>
+          <a class="figure" href="menu.png" aria-label="放大抖滑菜单"
+            ><img src="menu.png" width="1280" height="800" alt="抖滑菜单中的版本信息和更新检查开关"
+          /></a>
+        </div>
+      </section>
+      <section class="wrap block faq">
+        <h2>常见问题</h2>
+        <details>
+          <summary>触屏长按或双指操作没有反应？</summary>
+          <p>
+            先检查「抖滑」菜单中的手势开关。部分驱动只把长按转换为一次右键点击，浏览器无法测量持续时间。这时请点悬浮的
+            2× 按钮，清屏和画面缩放也能在菜单中操作。
+          </p>
+        </details>
+        <details>
+          <summary>为什么有些作品没有进度条？</summary>
+          <p>直播、图文和部分广告没有可定位的时间轴。请先在单列推荐视频上测试。</p>
+        </details>
+        <details>
+          <summary>抖滑会收集我的观看记录吗？</summary>
+          <p>
+            不会。扩展仅在本机处理播放状态和手势。版本检查仅请求 GitHub
+            公开发布信息，不附带抖音网址、账号或观看记录。<a
+              href="https://github.com/percyHu1997/douslide/blob/main/PRIVACY.md"
+              >阅读隐私说明 ↗</a
+            >
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>抖滑 · 独立开发，与抖音官方无关联</span
+      ><a href="https://github.com/percyHu1997/douslide/issues">反馈问题 ↗</a>
+    </footer>
+  </body>
+</html>
