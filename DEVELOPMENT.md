@@ -26,3 +26,15 @@
 ## 发布 GitHub 版本
 
 先将经验证的源码打上与 manifest 版本对应的 v 前缀标签并推送。确认发布后再将 store/release-tag.txt 更新为该标签，提交到 main。GitHub Actions 将从这个标签检出代码，通过测试后发布安装包。已存在的同名 Release 不会被覆盖。该流程不提交浏览器商店。
+
+## 版本提醒与官网
+
+updates.js 在后台按需获取 GitHub 最新稳定版，检查版本号与已上传的同名扩展 ZIP。update-menu.js 显示提示并跳转到固定的手动更新指南。不要解析或运行远端脚本，不要上传页面信息。
+
+官网静态文件放在 docs。先测试和提交主分支上的修改，再运行以下命令同步到 GitHub Pages。无需强制推送。
+
+```sh
+git subtree push --prefix docs origin gh-pages
+```
+
+下载按钮读取最新正式 Release 的 ZIP。若公共 API 暂时不可用，按钮降级为打开 GitHub 最新发布页。
