@@ -47,26 +47,18 @@
           <div class="meta">免费使用　·　GitHub 发布　·　非官方扩展</div>
         </div>
         <div class="preview">
-          <div class="device">
-            <div class="chrome"><i></i><i></i><i></i><span>douyin.com</span></div>
-            <div class="screen" data-mode="speed">
-              <div class="controls"><span>● 抖滑</span><span>2×</span><span>作者作品</span></div>
-              <div class="shade"></div>
-              <div class="pin"></div>
-              <div id="hint" aria-live="polite">按住 1.5 秒 · 2× 播放</div>
-              <div class="timeline"></div>
-            </div>
-          </div>
-          <div class="modes" aria-label="切换手势示意">
-            <button data-mode="speed" aria-pressed="true">长按倍速</button
-            ><button data-mode="swipe" aria-pressed="false">滑动切换</button
-            ><button data-mode="seek" aria-pressed="false">调节进度</button>
-          </div>
+          <img
+            class="player-map"
+            src="player.svg"
+            width="640"
+            height="446"
+            alt="抖音播放器手势图。上滑下一条，下滑上一条，左滑看作者作品。两侧按住 1.5 秒加速，下滑锁定，底部横拖调节进度。"
+          />
         </div>
       </section>
       <section class="wrap block" id="gestures">
         <div class="kicker">01　/　手势</div>
-        <h2>从哪里按下，就从哪里开始</h2>
+        <h2>手势速查</h2>
         <div class="split">
           <a class="figure" href="guide.png" aria-label="放大手势分区指南"
             ><img
@@ -77,11 +69,15 @@
           /></a>
           <div class="list">
             <h3>画面中间</h3>
-            <p>上下滑切换视频，左滑看作者作品。展开后，左右滑都能收起。</p>
+            <p>上下滑切换视频，左滑看作者作品。展开后，左右滑都能收起。右滑或点画面可收起评论。</p>
             <h3>左右两侧各 20%</h3>
             <p>按住 1.5 秒进入 2 倍速，松手恢复。想一直加速就向下滑锁定，再点 2× 恢复。</p>
             <h3>底部进度区</h3>
-            <p>在进度条上方的窄带横拖，从当前时间快进或快退。在进度条上点按或拖动，直接跳到指定位置。</p>
+            <p>
+              在进度条上方的窄带横拖，从当前时间快进或快退。在进度条上点按或拖动，直接定位。按住进度条向上移，再横拖可精细调节。
+            </p>
+            <h3>双指操作</h3>
+            <p>双指轻点切换清屏，张开或捏合缩放画面。</p>
             <a href="menu.png">查看抖滑菜单 ↗</a>
           </div>
         </div>

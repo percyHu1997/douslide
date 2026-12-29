@@ -1,19 +1,4 @@
 const base = 'https://github.com/percyHu1997/douslide/releases';
-const descriptions = {
-  speed: '按住 1.5 秒 · 2× 播放',
-  swipe: '上滑切换下一条',
-  seek: '横拖进度条 · 直接定位',
-};
-document.querySelectorAll('.modes button').forEach((button) => {
-  button.onclick = () => {
-    const mode = button.dataset.mode;
-    document.querySelector('.screen').dataset.mode = mode;
-    document.querySelector('#hint').textContent = descriptions[mode];
-    document
-      .querySelectorAll('.modes button')
-      .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-  };
-});
 document.querySelectorAll('.copy').forEach((b) => {
   b.onclick = async () => {
     try {
