@@ -1,0 +1,65 @@
+html.dt-on
+  :is([data-e2e='feed-active-video'], [data-e2e='feed-item'], .xgplayer, video, .dySwiperSlide) {
+  touch-action: pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.dt-on :is([data-e2e='feed-active-video'], .xgplayer) img {
+  -webkit-user-drag: none;
+}
+html.dt-on :is([data-e2e='video-switch-next-arrow'], [data-e2e='video-switch-prev-arrow']) {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+html.dt-on :is(.xgplayer, video, xg-video-container) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none !important;
+}
+html.dt-on .dt-works {
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
+}
+html.dt-on {
+  overscroll-behavior-x: none;
+}
+html.dt-on .dt-comments {
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior: contain;
+}
+html.dt-on :is(.xgplayer, video, xg-video-container) {
+  touch-action: none;
+}
+.dt-follow {
+  translate: var(--dt-panel) 0 !important;
+  transition: none !important;
+  will-change: translate;
+}
+video.dt-zoom {
+  scale: var(--dt-scale) !important;
+  transform-origin: var(--dt-origin) !important;
+}
+:where(.xgplayer, xg-video-container):has(video.dt-zoom) {
+  overflow: hidden !important;
+}
+.dt-clean
+  :is(
+    .xgplayer-controls,
+    xg-controls,
+    [data-e2e='video-desc'],
+    [data-e2e='video-author-name'],
+    [data-e2e='feed-video-desc'],
+    [data-e2e='video-player-sidebar']
+  ) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.dt-clean :not(:has(video)):not(video):not(:has([role='tab'])) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.dt-clean video {
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
