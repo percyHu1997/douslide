@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 root = Path(__file__).resolve().parents[1]
 src = root / "extension"
 manifest = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
-files = {"manifest.json", *manifest["icons"].values()}
+files = {"manifest.json", manifest["background"]["service_worker"], *manifest["icons"].values()}
 for group in manifest["content_scripts"]:
     files.update(group["js"])
     files.update(group.get("css", []))

@@ -1,0 +1,79 @@
+const assert = require('node:assert/strict'),
+  vm = require('node:vm'),
+  fs = require('node:fs');
+let request,
+  count = 0,
+  cache = {},
+  failed = false;
+const release = {
+  tag_name: 'v1.10.0',
+  assets: [{ name: 'douslide-1.10.0.zip', state: 'uploaded' }],
+};
+const chrome = {
+  runtime: {
+    id: 'test',
+    getManifest: () => ({ version: '1.9.0' }),
+    onMessage: {
+      addListener(fn) {
+        request = fn;
+      },
+    },
+  },
+  storage: {
+    local: {
+      get: async (defaults) => ({ ...defaults, ...cache }),
+      set: async (value) => Object.assign(cache, value),
+    },
+  },
+};
+const fetch = async (url, opts) => {
+  count++;
+  assert.equal(url, 'https://api.github.com/repos/percyHu1997/douslide/releases/latest');
+  assert.equal(opts.credentials, 'omit');
+  assert.equal(opts.referrerPolicy, 'no-referrer');
+  return { ok: !failed, json: async () => release };
+};
+const { stableRelease, newer } = vm.runInNewContext(
+  fs.readFileSync('extension/updates.js', 'utf8') + ';({stableRelease,newer})',
+  { chrome, fetch, AbortSignal },
+);
+assert(!newer('1.8.0', '1.9.0'));
+assert(!newer('1.9.0', '1.9.0'));
+assert(newer('1.10.0', '1.9.9'));
+for (const bad of [
+  { prerelease: true },
+  { draft: true },
+  { assets: [] },
+  { tag_name: 'v2.0.0-rc.1' },
+])
+  assert.throws(() => stableRelease({ ...release, ...bad }));
+function check(manual = false) {
+  return new Promise((resolve) =>
+    request({ type: 'douslide-check', manual }, { id: 'test' }, resolve),
+  );
+}
+(async () => {
+  const results = await Promise.all([check(), check()]);
+  assert(results.every((r) => r.available));
+  assert.equal(count, 1);
+  await check();
+  assert.equal(count, 1);
+  cache.releaseCache.time -= 86400001;
+  await check();
+  assert.equal(count, 2);
+  cache.autoUpdateCheck = false;
+  assert((await check()).disabled);
+  assert.equal(count, 2);
+  failed = true;
+  assert((await check(true)).failed);
+  assert.equal(count, 3);
+  failed = false;
+  assert((await check(true)).available);
+  assert.equal(count, 4);
+  console.log(
+    'PASS stable releases, concurrent checks, 24-hour cache, offline recovery and opt-out',
+  );
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

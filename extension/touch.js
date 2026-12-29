@@ -41,11 +41,16 @@ aside{margin-top:50px;width:min(288px,90vw);border-radius:22px;padding:16px;max-
 aside button{display:flex;align-items:center;justify-content:space-between;width:100%;background:#ffffff0b;border:0;border-radius:12px;margin:5px 0;box-shadow:none}
 b{color:#77e7d7;font-size:14px}p{font-size:13px;color:#c2c4ce;line-height:1.7;margin:12px 4px 4px}
 output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10px 22px;border-radius:22px;pointer-events:none}
+#pill[data-update]:after{content:"";position:absolute;right:1px;top:1px;background:#5cf4cd;height:9px;width:9px;border-radius:50%}
+#pill[data-update] i{background:#5cf4cd;box-shadow:0 0 0 3px #5cf4cd42}
+#getUpdate{display:block;padding:10px 8px;margin:4px;background:#74f4d21a;color:#92ffe7;border-radius:10px;font-size:14px;text-decoration:none}
+#updateStatus:empty{display:none}
 [hidden]{display:none!important}</style>
 <button id="pill" aria-expanded="false"><i></i>抖滑</button><button id="quick" aria-label="切换 2 倍速" aria-pressed="false">2×</button>
 <button id="works">作者作品</button>
-<aside hidden><button id="help">手势分区指南<b>›</b></button><button id="full">全屏显示<b>⛶</b></button>
+<aside hidden><a hidden id="getUpdate" href="https://percyhu1997.github.io/douslide/#update" target="_blank" rel="noopener noreferrer"></a><button id="help">手势分区指南<b>›</b></button><button id="full">全屏显示<b>⛶</b></button>
 <button id="clean">清屏播放<b>关</b></button><button id="zoom">画面缩放<b>1×</b></button><button id="hide">自动隐藏按钮<b></b></button><button id="on">滑动切换<b></b></button><button id="speed">两侧长按倍速<b></b></button><button id="scrub">触控进度条<b></b></button><button id="dist">滑动灵敏度<b></b></button>
+<button id="checkVersion">检查更新<b id="localVersion"></b></button><button id="autoCheck">每日自动检查<b></b></button><p id="updateStatus" role="status"></p>
 <p>进度条上方横拖微调 · 条上直接定位<br>左滑看作者作品 · 再左滑或右滑收起<br>上下滑切视频 · 图文左右翻页<br>两侧按住 1.5 秒进入 2×，下滑锁定 · 点 2× 恢复<br>双指轻点清屏 · 张合缩放<br>右滑或点画面收起评论<br>Shift + 右键打开原菜单</p><p id="panelState"></p><p id="lastInput">输入检测 · 等待手势</p></aside><output hidden></output>`;
   const $ = (s) => ui.querySelector(s),
     panel = $('aside'),
@@ -97,6 +102,7 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
       render();
       wake();
     };
+  installUpdateMenu(ui, wake);
   const quick = $('#quick');
   let locked = null;
   function playing(scope = document) {

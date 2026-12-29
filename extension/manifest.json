@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "抖滑",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "为抖音网页版添加触屏手势。上下滑切换视频，横拖调节进度，两侧长按 1.5 秒开启 2 倍速，向下滑动锁定。独立开发，非官方扩展。",
   "permissions": [
     "storage"
@@ -26,6 +26,7 @@
         "gesture.js",
         "seek.js",
         "guide.js",
+        "update-menu.js",
         "touch.js"
       ],
       "css": [
@@ -39,5 +40,8 @@
     "48": "icons/48.png",
     "64": "icons/64.png",
     "128": "icons/128.png"
+  },
+  "background": {
+    "service_worker": "updates.js"
   }
 }

@@ -2,6 +2,13 @@
 
 # 抖滑
 
+[![最新版本](https://img.shields.io/github/v/release/percyHu1997/douslide?label=Release&color=1b9382)](https://github.com/percyHu1997/douslide/releases/latest)
+[![GitHub 发布附件累计下载](https://img.shields.io/github/downloads/percyHu1997/douslide/total?label=Downloads&color=2177bc)](https://github.com/percyHu1997/douslide/releases)
+[![构建与发布](https://github.com/percyHu1997/douslide/actions/workflows/release.yml/badge.svg)](https://github.com/percyHu1997/douslide/actions/workflows/release.yml)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-5e60b7)](extension/manifest.json)
+
+**[访问抖滑官网](https://percyhu1997.github.io/douslide/)　[图文安装教程](https://percyhu1997.github.io/douslide/#install)　[如何更新](https://percyhu1997.github.io/douslide/#update)**
+
 在触屏电脑上刷抖音网页版，手指从哪里按下，就决定了这次手势的用途。独立开发的第三方扩展，与抖音官方无关联。
 
 [下载发布包](https://github.com/percyHu1997/douslide/releases/latest) · [隐私说明](PRIVACY.md) · [开发指南](docs/DEVELOPMENT.md) · [更新记录](CHANGELOG.md)
@@ -40,6 +47,18 @@
 2. 打开 `chrome://extensions` 或 `edge://extensions`，开启开发者模式，选择「加载已解压的扩展程序」。
 3. 选择直接包含 `manifest.json` 的目录，保留该目录。刷新 [抖音推荐页](https://www.douyin.com/?recommend=1)。
 4. 可选用浏览器自带的「安装为应用」打开抖音。手势扩展仍需安装在同一浏览器配置中。
+
+### 安装示意
+
+| 1. 解压扩展 ZIP | 2. 开启开发者模式并加载 | 3. 检查开关并刷新抖音 |
+| --- | --- | --- |
+| ![找到 manifest.json 所在文件夹](docs/unzip.svg) | ![选择加载已解压的扩展程序](docs/extensions.svg) | ![打开抖滑手势分区指南](docs/loaded.svg) |
+
+## 更新抖滑
+
+从 1.9.0 起，扩展在打开抖音时检查 GitHub 的最新稳定版，自动检查间隔至少为 24 小时。更新提示显示在「抖滑」菜单顶部。可在菜单中关闭「每日自动检查」，或随时点「检查更新」。网络异常时仍可使用手势。
+
+先备份原安装目录，再将 [最新版扩展 ZIP](https://github.com/percyHu1997/douslide/releases/latest) 的内容解压到原目录，在扩展管理页点击「重新加载」，最后刷新抖音。无需卸载。旧版 1.8.0 需要手动完成这次更新才能收到后续提醒。
 
 ## 兼容范围
 

@@ -1,0 +1,63 @@
+// Only public release metadata is read. Never use remote code or remote link targets.
+const latestAPI = 'https://api.github.com/repos/percyHu1997/douslide/releases/latest';
+const day = 86400000;
+let pending;
+function newer(candidate, current) {
+  const a = candidate.split('.').map(Number),
+    b = current.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return false;
+}
+function stableRelease(data) {
+  const match = /^v((?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4}))$/.exec(
+    data.tag_name,
+  );
+  if (
+    !match ||
+    data.draft ||
+    data.prerelease ||
+    !data.assets?.some((a) => a.name === 'douslide-' + match[1] + '.zip' && a.state === 'uploaded')
+  )
+    throw Error('No stable package');
+  return match[1];
+}
+async function check(manual) {
+  const { autoUpdateCheck, releaseCache: c } = await chrome.storage.local.get({
+    autoUpdateCheck: true,
+    releaseCache: {},
+  });
+  if (!manual && !autoUpdateCheck) return { disabled: true };
+  const age = Date.now() - (c.time || 0);
+  if (!manual && age >= 0 && age < day) return c;
+  if (!pending) {
+    pending = (async () => {
+      let result;
+      try {
+        const response = await fetch(latestAPI, {
+          cache: 'no-store',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          redirect: 'error',
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!response.ok) throw Error('Release lookup failed');
+        result = { time: Date.now(), version: stableRelease(await response.json()) };
+      } catch {
+        result = { time: Date.now(), failed: true, version: c.version };
+      }
+      await chrome.storage.local.set({ releaseCache: result });
+      return result;
+    })().finally(() => {
+      pending = null;
+    });
+  }
+  return pending;
+}
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (sender.id !== chrome.runtime.id || msg?.type !== 'douslide-check') return false;
+  const current = chrome.runtime.getManifest().version;
+  check(msg.manual === true)
+    .then((r) => reply({ ...r, available: !!r.version && newer(r.version, current) }))
+    .catch(() => reply({ failed: true }));
+  return true;
+});
