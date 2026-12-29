@@ -1,6 +1,10 @@
 <img src="extension/icons/128.png" width="80" alt="抖滑图标">
 
-# 抖滑 · 抖音网页版触屏手势增强插件
+# 抖滑 DouSlide · 抖音网页版触屏手势插件与油猴脚本
+
+**像用 iPad 一样，刷网页版抖音。**
+
+在触屏电脑上用手指上下滑动切换视频，长按两倍速、下滑锁定，左滑看作者作品。支持拖动进度条、双指缩放和清屏。独立开发，与抖音官方无关联。
 
 [![最新版本](https://img.shields.io/github/v/release/percyHu1997/douslide?label=Release&color=1b9382)](https://github.com/percyHu1997/douslide/releases/latest)
 [![GitHub 发布附件累计下载](https://img.shields.io/github/downloads/percyHu1997/douslide/total?label=Downloads&color=2177bc)](https://github.com/percyHu1997/douslide/releases)
@@ -9,15 +13,24 @@
 
 **[访问抖滑官网](https://percyhu1997.github.io/douslide/)　[图文安装教程](https://percyhu1997.github.io/douslide/#install)　[如何更新](https://percyhu1997.github.io/douslide/#update)**
 
-在触屏电脑上刷抖音网页版，手指从哪里按下，就决定了这次手势的用途。独立开发的第三方扩展，与抖音官方无关联。
+## 让 AI 帮你安装抖滑
 
-[直接下载 ZIP](https://percyhu1997.github.io/douslide/douslide.zip) · [安装油猴脚本](https://percyhu1997.github.io/douslide/douslide.user.js) · [隐私说明](PRIVACY.md) · [开发指南](docs/DEVELOPMENT.md) · [更新记录](CHANGELOG.md)
+把下面这段话复制给能操作你电脑的 AI 助手，例如 Codex。
 
-## 选一种方式安装
+> 请按 https://percyhu1997.github.io/douslide/INSTALL.md 帮我安装抖滑。先检查我平时刷抖音的浏览器里是否已经装过，只启用一个版本。安装后打开抖音推荐页验证，告诉我安装位置和实际测试结果。
 
-- 已安装篡改猴等支持 GM 接口的脚本管理器，可直接打开上方油猴脚本，确认安装后刷新抖音。脚本管理器负责更新，可从抖滑菜单清除设置。
-- 想用浏览器扩展，下载 ZIP 并按下方教程解压加载。请勿同时启用两种版本。
-- [15 秒手势动画](https://percyhu1997.github.io/douslide/demo.mp4) · [触屏滑动切视频](https://percyhu1997.github.io/douslide/touch.html) · [长按两倍速](https://percyhu1997.github.io/douslide/speed.html) · [精细调进度](https://percyhu1997.github.io/douslide/seek.html)
+[AI 安装指南](docs/INSTALL.md) · [纯文本索引](https://percyhu1997.github.io/douslide/llms.txt) · [隐私说明](PRIVACY.md) · [开发指南](docs/DEVELOPMENT.md) · [更新记录](CHANGELOG.md)
+
+## 自己安装，选一种就够了
+
+| 你的电脑 | 下载与安装 |
+| --- | --- |
+| Chrome、Edge 等支持本地扩展的桌面浏览器 | [下载扩展 ZIP](https://percyhu1997.github.io/douslide/douslide.zip)，解压后按[本地安装](#本地安装)加载 |
+| 已有 Tampermonkey（篡改猴）等脚本管理器 | [安装油猴脚本](https://percyhu1997.github.io/douslide/douslide.user.js)，在管理器中确认安装并刷新抖音 |
+
+两种版本请勿同时启用。安装后打开[抖音推荐页](https://www.douyin.com/?recommend=1)，轻触画面，点左上角「抖滑」查看手势分区指南。
+
+[15 秒手势演示](https://percyhu1997.github.io/douslide/demo.mp4) · [GitHub 备用下载](https://github.com/percyHu1997/douslide/releases/latest)
 
 ## 手势分区指南
 
@@ -80,6 +93,20 @@
 | 夸克 PC、其他 Chromium 浏览器 | 在设置中查找扩展管理，确认可加载本地文件夹 |
 
 只有插件商店、没有本地加载入口的版本无法按此方法安装。请勿关闭安全防护。不同触屏驱动、浏览器版本与网页改版可能影响识别。
+
+## 抖音网页版触屏常见问题
+
+### Windows 平板、Surface 或 Mac 外接触摸屏怎么上下滑动切视频？
+
+先打开单列普通视频，收起评论和作者作品，从画面中间上滑。如果网页只滚动，检查浏览器是否接收到触摸输入。[查看滑动排查步骤](https://percyhu1997.github.io/douslide/touch.html)
+
+### 电脑刷抖音长按弹出右键菜单，怎么开两倍速？
+
+在视频左右两侧按住 1.5 秒。若驱动只发送右键事件，可点悬浮的 2× 按钮。[查看锁定倍速的方法](https://percyhu1997.github.io/douslide/speed.html)
+
+### 拖动进度条为什么会打开作者作品？
+
+拖动起点过高会触发左滑。贴着进度条直接定位，在它上方的窄带横拖则从原进度微调。[查看进度区示意](https://percyhu1997.github.io/douslide/seek.html)
 
 ## 反馈
 

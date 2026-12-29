@@ -24,3 +24,24 @@ assert.equal(hint('Chrome/102')[1], 'chrome://extensions/');
 assert.match(hint('Chrome/102 Quark/2')[0], /夸克/);
 assert.match(hint('Android Chrome/102')[0], /手机/);
 console.log('PASS sitemap, structured data, local links and browser hints');
+
+const html = read('index.html');
+const prompt = html.match(/id="ai-prompt">([^<]+)</)[1].trim();
+assert(fs.readFileSync('README.md', 'utf8').includes('> ' + prompt));
+assert(prompt.includes(site + 'INSTALL.md'));
+for (const file of ['INSTALL.md', 'douslide.zip', 'douslide.user.js']) {
+  assert(read('llms.txt').includes(site + file));
+  assert(fs.existsSync('docs/' + file));
+}
+const button = { hidden: true };
+let copied;
+vm.runInNewContext(script.slice(script.indexOf('const aiCopy =')), {
+  document: { querySelector: (s) => (s === '#ai-copy' ? button : { textContent: prompt }) },
+  navigator: { clipboard: { writeText: (text) => (copied = text) } },
+  setTimeout() {},
+});
+assert.equal(button.hidden, false);
+button.onclick().then(() => {
+  assert.equal(copied, prompt);
+  console.log('PASS matching README and website AI prompt, copy button and install links');
+});

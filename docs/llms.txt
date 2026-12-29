@@ -1,0 +1,15 @@
+# 抖滑 DouSlide
+
+> 像用 iPad 一样，刷网页版抖音。独立开发的桌面触屏手势扩展与油猴脚本。两种安装方式任选一种。
+
+## 安装与验证
+
+- [AI 与用户安装指南](https://percyhu1997.github.io/douslide/INSTALL.md) 获取版本、检查权限、选择浏览器、加载、验证和卸载。
+- [项目说明与手势](https://raw.githubusercontent.com/percyHu1997/douslide/main/README.md)
+- [隐私说明](https://raw.githubusercontent.com/percyHu1997/douslide/main/PRIVACY.md)
+
+## 发布文件
+
+- [最新稳定版元数据](https://api.github.com/repos/percyHu1997/douslide/releases/latest)
+- [浏览器扩展 ZIP](https://percyhu1997.github.io/douslide/douslide.zip)
+- [油猴脚本](https://percyhu1997.github.io/douslide/douslide.user.js)

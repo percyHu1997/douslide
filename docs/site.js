@@ -82,3 +82,16 @@ fetch('https://api.github.com/repos/percyHu1997/douslide/releases?per_page=100',
       .forEach((el) => (el.href = base + '/download/' + current.tag + '/' + current.zip));
   })
   .catch(() => {});
+
+const aiCopy = document.querySelector('#ai-copy');
+aiCopy.hidden = false;
+aiCopy.onclick = async () => {
+  const prompt = document.querySelector('#ai-prompt').textContent.trim();
+  try {
+    await navigator.clipboard.writeText(prompt);
+    aiCopy.textContent = '已复制，粘贴给 AI 助手';
+    setTimeout(() => (aiCopy.textContent = '复制安装指令'), 2500);
+  } catch {
+    window.prompt('请复制安装指令', prompt);
+  }
+};

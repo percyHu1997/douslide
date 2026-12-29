@@ -423,3 +423,13 @@ footer {
 #recommend {
   color: var(--green);
 }
+#ai-prompt {
+  overflow-wrap: anywhere;
+}
+#ai-copy:not([hidden]) {
+  display: inline-flex;
+  margin: 8px 16px 8px 0;
+}
+#ai-copy[hidden] {
+  display: none;
+}
