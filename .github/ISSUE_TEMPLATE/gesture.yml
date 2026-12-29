@@ -11,10 +11,10 @@ body:
   - type: input
     attributes:
       label: 抖滑版本与安装方式
-      placeholder: 例如 1.9.1，ZIP 或油猴
+      placeholder: 例如 1.10.13，ZIP 或油猴
   - type: textarea
     attributes:
       label: 操作步骤、期望结果和实际表现
-      description: 如果菜单可打开，请附上底部的输入检测结果。
+      description: 请描述出现问题时的画面，例如普通视频、直播预览或直播间。可附上「抖滑 → 更多设置 → 最近手势」中的结果。
     validations:
       required: true

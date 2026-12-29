@@ -1,3 +1,8 @@
+const updateLink =
+  '<a hidden id="getUpdate" href="https://percyhu1997.github.io/douslide/#update" target="_blank" rel="noopener noreferrer"></a>';
+const updateControls =
+  '<button id="checkVersion">检查更新<b id="localVersion"></b></button><button id="autoCheck">每日自动检查<b></b></button><p id="updateStatus" role="status"></p>';
+
 function installUpdateMenu(ui, wake) {
   const $ = (s) => ui.querySelector(s);
   const button = $('#checkVersion'),
@@ -39,15 +44,24 @@ function installUpdateMenu(ui, wake) {
         if (manual || auto.getAttribute('aria-pressed') === 'true') wake();
       }
     } catch {
-      if (manual) status.textContent = '检查失败，请刷新后重试';
+      if (manual && currentRun === generation) status.textContent = '检查失败，请刷新后重试';
     } finally {
       if (currentRun === generation) button.disabled = false;
     }
   }
   button.onclick = () => run(true);
   auto.onclick = async () => {
+    if (auto.disabled) return;
     const on = auto.getAttribute('aria-pressed') !== 'true';
-    await douCall(chrome.storage.local, 'set', { autoUpdateCheck: on });
+    auto.disabled = true;
+    try {
+      await saveOptions({ autoUpdateCheck: on });
+    } catch {
+      status.textContent = '未能保存自动检查设置，请重试';
+      return;
+    } finally {
+      auto.disabled = false;
+    }
     showAuto(on);
     if (on) {
       status.textContent = '';
@@ -60,10 +74,19 @@ function installUpdateMenu(ui, wake) {
       $('#pill').removeAttribute('data-update');
     }
   };
-  douCall(chrome.storage.local, 'get', { autoUpdateCheck: true }).then(
-    ({ autoUpdateCheck: on }) => {
-      showAuto(on);
-      if (on) run();
-    },
-  );
+  auto.disabled = true;
+  loadOptions({ autoUpdateCheck: true })
+    .then(
+      ({ autoUpdateCheck: on }) => {
+        showAuto(on);
+        // A manual check may already have started while storage was loading.
+        if (on && generation === 0) run();
+      },
+      () => {
+        status.textContent = '未能读取自动检查设置，请刷新页面重试';
+      },
+    )
+    .finally(() => {
+      auto.disabled = false;
+    });
 }

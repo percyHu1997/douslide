@@ -11,25 +11,12 @@ function bundle() {
     .filter((f) => !['compat.js', 'touch.js', 'update-menu.js'].includes(f))
     .map(read)
     .join('\n');
-  const ui = read('touch.js')
-    .replace(/<a hidden id="getUpdate".*?<\/a>/, '')
-    .replace(/<button id="checkVersion".*?<\/p>/, '<button id="resetScript">清除脚本设置</button>')
-    .replace(
-      'installUpdateMenu(ui, wake);',
-      `$('#resetScript').onclick = () => {
-      if (!confirm('清除抖滑脚本设置并刷新？')) return;
-      GM_deleteValue('settings');
-      location.reload();
-    };`,
-    )
-    .replaceAll("douCall(chrome.storage.local, 'get', ", 'loadOptions(')
-    .replaceAll("if (chrome.runtime?.id) douCall(chrome.storage.local, 'set', ", 'saveOptions(');
-  if (/chrome\.|douCall\(|installUpdateMenu\(/.test(ui)) throw Error('Unadapted extension API');
+  const ui = read('touch.js');
   return `// ==UserScript==
 // @name         抖滑 - 抖音网页版触屏手势增强
 // @namespace    ${site}
 // @version      ${version}
-// @description  触屏电脑上下滑动切换抖音视频，长按两倍速并下滑锁定，分区拖动进度，左滑看作品，双指清屏缩放。
+// @description  触屏电脑上下滑动切换抖音视频，长按加速（1.5×、1.75×、2×），下滑锁定，再次长按恢复，分区拖动进度，左右滑看作品，双指清屏缩放。
 // @author       percyHu1997
 // @homepageURL  ${site}
 // @supportURL   https://github.com/percyHu1997/douslide/issues
@@ -49,13 +36,27 @@ function bundle() {
     return Object.fromEntries(Object.entries(defaults).map(([key,value]) =>
       [key, settings[key] ?? value]));
   };
-  const saveOptions = patch => GM_setValue('settings', {...GM_getValue('settings', {}), ...patch});
+  const saveOptions = async patch => GM_setValue('settings', {...GM_getValue('settings', {}), ...patch});
+  function gestureBuild() { return {version:'${version}',build:'userscript'}; }
+  async function readGestureLog() { return GM_getValue('localGestureLog',null); }
+  async function saveGestureLog(data) {
+    if (data) GM_setValue('localGestureLog',data);
+    else GM_deleteValue('localGestureLog');
+  }
+  const updateLink = '';
+  const updateControls = '<button id="resetScript">清除脚本设置</button>';
+  function installUpdateMenu(ui) {
+    ui.querySelector('#resetScript').onclick = () => {
+      if (!confirm('清除抖滑脚本设置并刷新？')) return;
+      GM_deleteValue('settings');
+      GM_deleteValue('localGestureLog');
+      location.reload();
+    };
+  }
 ${core}
   function mount() {
     const root = document.documentElement;
-    if (root.hasAttribute('data-douslide-script') || root.classList.contains('dt-on')) return;
-    root.setAttribute('data-douslide-script', '${version}');
-    GM_addStyle(${JSON.stringify(read('touch.css'))});
+    if (!root.hasAttribute('data-douslide-mounted')) GM_addStyle(${JSON.stringify(read('touch.css'))});
 ${ui}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, {once:true});

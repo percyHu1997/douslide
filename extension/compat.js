@@ -8,3 +8,20 @@ function douCall(api, method, value) {
     });
   });
 }
+
+async function loadOptions(defaults) {
+  return douCall(chrome.storage.local, 'get', defaults);
+}
+async function saveOptions(patch) {
+  return douCall(chrome.storage.local, 'set', patch);
+}
+
+function gestureBuild() {
+  return { version: chrome.runtime.getManifest().version, build: 'extension' };
+}
+async function readGestureLog() {
+  return (await loadOptions({ localGestureLog: null })).localGestureLog;
+}
+async function saveGestureLog(data) {
+  return saveOptions({ localGestureLog: data });
+}

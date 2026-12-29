@@ -2,6 +2,10 @@
 importScripts('compat.js');
 const latestAPI = 'https://api.github.com/repos/percyHu1997/douslide/releases/latest';
 const day = 86400000;
+const versionPattern = /^(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})$/;
+function validVersion(value) {
+  return typeof value === 'string' && versionPattern.test(value);
+}
 let pending;
 function newer(candidate, current) {
   const a = candidate.split('.').map(Number),
@@ -10,17 +14,16 @@ function newer(candidate, current) {
   return false;
 }
 function stableRelease(data) {
-  const match = /^v((?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4}))$/.exec(
-    data.tag_name,
-  );
+  const tag = data?.tag_name;
+  const version = typeof tag === 'string' && tag.startsWith('v') ? tag.slice(1) : null;
   if (
-    !match ||
+    !validVersion(version) ||
     data.draft ||
     data.prerelease ||
-    !data.assets?.some((a) => a.name === 'douslide-' + match[1] + '.zip' && a.state === 'uploaded')
+    !data.assets?.some((a) => a.name === 'douslide-' + version + '.zip' && a.state === 'uploaded')
   )
     throw Error('No stable package');
-  return match[1];
+  return version;
 }
 async function check(manual) {
   const { autoUpdateCheck, releaseCache: c } = await douCall(chrome.storage.local, 'get', {
@@ -28,8 +31,18 @@ async function check(manual) {
     releaseCache: {},
   });
   if (!manual && !autoUpdateCheck) return { disabled: true };
-  const age = Date.now() - (c.time || 0);
-  if (!manual && age >= 0 && age < day) return c;
+  const previous = validVersion(c?.version) ? c.version : undefined;
+  const age = Date.now() - c?.time;
+  // A corrupt cache should be repairable. A genuine offline check still
+  // counts towards the daily limit, even when no prior version is known.
+  if (
+    !manual &&
+    Number.isFinite(c?.time) &&
+    age >= 0 &&
+    age < day &&
+    (previous || c.failed === true)
+  )
+    return { time: c.time, failed: c.failed === true, version: previous };
   if (!pending) {
     pending = (async () => {
       let result;
@@ -46,7 +59,7 @@ async function check(manual) {
         if (!response.ok) throw Error('Release lookup failed');
         result = { time: Date.now(), version: stableRelease(await response.json()) };
       } catch {
-        result = { time: Date.now(), failed: true, version: c.version };
+        result = { time: Date.now(), failed: true, version: previous };
       } finally {
         clearTimeout(timer);
       }

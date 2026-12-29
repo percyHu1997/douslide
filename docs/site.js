@@ -54,7 +54,16 @@ if (navigator.userAgentData?.mobile || /Android|iPhone|iPad|Mobile/i.test(naviga
   };
   document.querySelector('.intro .download').replaceWith(copy);
 }
-// Fallback for network/API failures is a verified copy hosted on Pages.
+// Pages and Releases can deploy in either order. Never point to an older ZIP.
+function compareTags(a, b) {
+  const right = b.slice(1).split('.');
+  const diff = a
+    .slice(1)
+    .split('.')
+    .map((n, i) => Number(n) - Number(right[i]));
+  return diff.find((n) => n !== 0) || 0;
+}
+const siteTag = document.querySelector('.version').textContent.trim();
 fetch('https://api.github.com/repos/percyHu1997/douslide/releases?per_page=100', {
   credentials: 'omit',
   referrerPolicy: 'no-referrer',
@@ -71,11 +80,12 @@ fetch('https://api.github.com/repos/percyHu1997/douslide/releases?per_page=100',
       const file = release.assets?.find((a) => a.name === zip && a.state === 'uploaded');
       if (!file) continue;
       downloads += Number(file.download_count) || 0;
-      if (!current) current = { tag, zip };
+      if (!current || compareTags(tag, current.tag) > 0) current = { tag, zip };
     }
     if (!current) return;
     document.querySelector('#totals').textContent =
       'GitHub 发布包下载 ' + downloads.toLocaleString('zh-CN') + ' 次';
+    if (compareTags(current.tag, siteTag) < 0) return;
     document.querySelectorAll('.version').forEach((el) => (el.textContent = current.tag));
     document
       .querySelectorAll('.download')

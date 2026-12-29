@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 446" width="640" height="446" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" fill="white" text-anchor="middle">
   <title>抖音推荐页手势示意</title>
-  <desc>上下滑切换视频，左滑看作者作品。两侧长按 1.5 秒加速，下滑锁定。底部横拖调进度。</desc>
+  <desc>上下滑切换视频，左滑看作者作品。两侧长按 0.8 秒加速，下滑锁定。底部横拖调进度。</desc>
   <defs>
     <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#20212b"/><stop offset="1" stop-color="#090a0f"/></linearGradient>
     <g id="hand" fill="#fbfcff" stroke="#11131e" stroke-width="2" stroke-linejoin="round">
@@ -21,7 +21,7 @@
   <g transform="translate(64 141)">
     <circle r="25" fill="#75f3d2" opacity=".13"/><circle r="17" fill="none" stroke="#75f3d2" stroke-width="2"/><use href="#hand" transform="scale(.72)"/>
     <text y="76" font-size="24" font-weight="750" fill="#78f4d4">2×</text>
-    <text y="103" font-size="16">两侧长按 1.5 秒</text><text y="130" font-size="16" fill="#aceadb">↓ 下滑锁定</text>
+    <text y="103" font-size="16">两侧长按 0.8 秒</text><text y="130" font-size="16" fill="#aceadb">↓ 下滑锁定</text>
   </g>
   <g transform="translate(312 175)">
     <use href="#arrow" transform="translate(0 -30)"/>

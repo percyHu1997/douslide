@@ -1,0 +1,322 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>抖滑 · 离线手势测试</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    overflow: hidden;
+    margin: 0;
+    background: #15202e;
+    color: white;
+    font: 18px system-ui;
+  }
+  main,
+  .xgplayer,
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  video {
+    background: radial-gradient(ellipse at center, #36465b, #192332);
+  }
+  #count {
+    position: absolute;
+    inset: 42% auto auto 45%;
+    font-size: 58px;
+    pointer-events: none;
+  }
+  #name {
+    position: absolute;
+    bottom: 105px;
+    left: 50px;
+  }
+  button,
+  xg-controls,
+  xg-progress {
+    position: absolute;
+    display: block;
+  }
+  button {
+    right: 12px;
+    border: none;
+    color: white;
+    background: #14182080;
+    font-size: 24px;
+  }
+  xg-progress {
+    bottom: 51px;
+    left: 2%;
+    width: 96%;
+    height: 6px;
+    background: #a9b0c5;
+  }
+  xg-controls {
+    bottom: 0;
+    width: 100%;
+    height: 44px;
+    background: #04061399;
+  }
+  xg-controls button {
+    height: 44px;
+    font-size: 16px;
+    width: 70px;
+  }
+  aside {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 34%;
+    background: #303544;
+    transform: translateX(100%);
+    transition: transform 300ms linear;
+  }
+  aside.open {
+    transform: translateX(0);
+  }
+  [role='tab'] {
+    margin: 20px;
+    width: 114px;
+    line-height: 46px;
+  }
+  #items {
+    display: block;
+    height: calc(100% - 90px);
+    overflow: auto;
+  }
+  #items div {
+    margin: 14px;
+    padding: 14px;
+    height: 150px;
+    background: #262b39;
+  }
+</style>
+<main data-e2e="feed-active-video">
+  <div class="xgplayer">
+    <video muted loop playsinline></video>
+    <div id="count"></div>
+    <span id="name">@手势测试</span>
+    <xg-progress></xg-progress>
+    <xg-controls>
+      <button class="xgplayer-fullscreen" style="right: 350px">系统全屏</button>
+      <button class="xgplayer-playbackrate" style="right: 120px">倍速</button>
+      <button class="xgplayer-volume" style="right: 40px">音量</button>
+    </xg-controls>
+  </div>
+  <button style="top: 42%" data-e2e="video-switch-prev-arrow">↑</button>
+  <button style="top: 52%" data-e2e="video-switch-next-arrow">↓</button>
+</main>
+<aside id="relatedVideoCard">
+  <div role="tab" aria-selected="true">TA 的作品</div>
+  <div id="items"></div>
+</aside>
+<script>
+  // Deterministic media for real HTMLMediaElement seeking, rate and volume.
+  // Unsigned PCM silence is generated here. No remote media or audio output.
+  const raw = new Uint8Array(44 + 8000 * 120).fill(128, 44);
+  const data = new DataView(raw.buffer);
+  function tag(at, s) {
+    raw.set(new TextEncoder().encode(s), at);
+  }
+  tag(0, 'RIFF');
+  data.setUint32(4, raw.length - 8, true);
+  tag(8, 'WAVEfmt ');
+  data.setUint32(16, 16, true);
+  data.setUint16(20, 1, true);
+  data.setUint16(22, 1, true);
+  data.setUint32(24, 8000, true);
+  data.setUint32(28, 8000, true);
+  data.setUint16(32, 1, true);
+  data.setUint16(34, 8, true);
+  tag(36, 'data');
+  data.setUint32(40, raw.length - 44, true);
+  const clip = new Blob([raw], { type: 'audio/wav' });
+  const drawer = document.querySelector('aside');
+  const items = document.querySelector('#items');
+  for (let i = 1; i <= 12; i++) {
+    const item = document.createElement('div');
+    item.textContent = '作品 ' + i;
+    items.append(item);
+  }
+  let index = 10,
+    busy = false;
+  const actions = [],
+    input = [];
+  function record(type) {
+    actions.push({ at: Math.round(performance.now()), type, index });
+  }
+  function change(step) {
+    index += step;
+    document.querySelector('#count').textContent = index;
+    const old = document.querySelector('video');
+    const video = old.cloneNode(false);
+    if (old.src) URL.revokeObjectURL(old.src);
+    video.src = URL.createObjectURL(clip);
+    video.muted = true;
+    old.replaceWith(video);
+    video.play().catch(() => {});
+    if (step) record(step > 0 ? 'next' : 'prev');
+  }
+  change(0);
+  // Unlike the basic fixture, real arrows may remain in the DOM but refuse
+  // clicks during transitions. Controls can also be replaced after a turn.
+  const card = document.querySelector('main');
+  let webClicks = 0,
+    browserClicks = 0;
+  document.querySelector('.xgplayer-fullscreen').onclick = () => browserClicks++;
+  // The page mounts its own page-mode control after the first render.
+  setTimeout(() => {
+    const pageButton = document.createElement('xg-icon');
+    pageButton.dataset.e2e = 'xgplayer-page-full-screen';
+    pageButton.style.cssText = 'position:absolute;right:220px;width:108px;height:44px';
+    pageButton.innerHTML = '<button class="xgplayer-icon">网页全屏</button>';
+    pageButton.firstChild.onclick = () => {
+      webClicks++;
+      const on = card.classList.toggle('isCssFullScreen');
+      pageButton.firstChild.textContent = on ? '退出网页全屏' : '网页全屏';
+    };
+    document.querySelector('xg-controls').appendChild(pageButton);
+  }, 400);
+  let navigationMode = 'normal',
+    replacing = false;
+  const arrows = () => [...card.querySelectorAll('[data-e2e^="video-switch-"]')];
+  function lockNavigation(ms, mode) {
+    if (mode === 'disabled') {
+      for (const button of arrows()) button.disabled = true;
+    } else {
+      card.animate([{ transform: 'translateY(18px)' }, { transform: 'translateY(0)' }], {
+        duration: ms,
+      });
+    }
+    const buttons = arrows();
+    const unlock = () => {
+      for (const button of buttons) {
+        const fresh = button.cloneNode(true);
+        fresh.disabled = false;
+        button.replaceWith(fresh);
+      }
+    };
+    setTimeout(unlock, ms);
+  }
+  function blocked() {
+    return (
+      arrows().some((n) => n.disabled) ||
+      card.getAnimations().some((a) => a.playState === 'running')
+    );
+  }
+  card.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-e2e^="video-switch-"]');
+    if (!button) return;
+    if (blocked() || replacing) return record('ignored');
+    const step = button.dataset.e2e.includes('next') ? 1 : -1;
+    if (navigationMode === 'late') {
+      replacing = true;
+      return setTimeout(() => {
+        change(step);
+        replacing = false;
+      }, 490);
+    }
+    change(step);
+    if (['disabled', 'transition'].includes(navigationMode)) lockNavigation(345, navigationMode);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (blocked()) return record('ignored');
+      change(e.key === 'ArrowUp' ? -1 : 1);
+    }
+  });
+  document.querySelector('#name').onclick = () => {
+    if (busy) return record('ignored');
+    busy = true;
+    record(drawer.classList.toggle('open') ? 'open' : 'close');
+    setTimeout(() => {
+      busy = false;
+    }, 300);
+  };
+  for (const type of [
+    'pointerdown',
+    'pointermove',
+    'pointerup',
+    'pointercancel',
+    'touchstart',
+    'touchmove',
+    'touchend',
+    'touchcancel',
+    'wheel',
+  ]) {
+    window.addEventListener(
+      type,
+      (e) => {
+        const p = e.changedTouches?.[0] || e;
+        input.push({
+          at: Math.round(performance.now()),
+          type,
+          trusted: e.isTrusted,
+          kind: e.pointerType,
+          x: Math.round(p.clientX),
+          y: Math.round(p.clientY),
+          target: e.target.id || e.target.localName,
+        });
+      },
+      { capture: true, passive: true },
+    );
+  }
+  function snapshot() {
+    const video = document.querySelector('video');
+    const ui = Array.from(document.documentElement.children).find(
+      (el) => el.shadowRoot,
+    )?.shadowRoot;
+    const control = (selector) => ui?.querySelector(selector);
+    const box = (selector) => {
+      const el = control(selector);
+      if (!el) return null;
+      const b = el.getBoundingClientRect();
+      return b.width && b.height ? { x: b.x, y: b.y, w: b.width, h: b.height } : null;
+    };
+    return {
+      index,
+      busy,
+      blocked: blocked(),
+      open: drawer.classList.contains('open'),
+      offset: drawer.getBoundingClientRect().x,
+      actions,
+      scroll: items.scrollTop,
+      rate: video.playbackRate,
+      paused: video.paused,
+      duration: video.duration,
+      time: video.currentTime,
+      volume: video.volume,
+      muted: video.muted,
+      clean: !!document.querySelector('.dt-clean'),
+      zoom: Number(video.style.getPropertyValue('--dt-scale')) || 1,
+      version: control('#resetScript') ? 'userscript' : control('#localVersion')?.textContent,
+      guide: box('#gotIt'),
+      autoWebFull: box('#autoWebFull'),
+      more: box('#more'),
+      back: box('#back'),
+      browserFull: box('#full'),
+      webPreference: control('#autoWebFull')?.getAttribute('aria-checked'),
+      pageFull: card.classList.contains('isCssFullScreen'),
+      webClicks,
+      browserClicks,
+      systemFull: !!document.fullscreenElement,
+      pill: box('#pill'),
+      logRecord: box('#logRecord'),
+      mark: box('#logMark'),
+      clear: box('#logClear'),
+      logExport: box('#logExport'),
+      seek: box('#seek'),
+      volumeTarget: box('#barVolume'),
+      slider: box('#touchMenu input'),
+      latest: control('#lastInput')?.textContent,
+      trusted: input.filter((e) => e.type === 'pointerdown' && e.kind === 'touch' && e.trusted)
+        .length,
+      touch: input.filter((e) => e.type === 'touchstart' && e.trusted).length,
+    };
+  }
+</script>

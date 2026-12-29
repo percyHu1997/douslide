@@ -10,6 +10,9 @@ let settings = {},
   count = 0;
 const test = {
   window: {
+    removeEventListener() {
+      count--;
+    },
     addEventListener() {
       count++;
     },
@@ -38,6 +41,7 @@ vm.runInNewContext(
 );
 assert(count > 5);
 mount();
+assert.equal(count, 0);
 test.saveOptions({ on: false });
 test.saveOptions({ zoneGuideSeen: true });
 test.loadOptions({ on: true, dist: 52 }).then((o) => {

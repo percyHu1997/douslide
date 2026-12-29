@@ -19,3 +19,9 @@ for (const [size, file] of Object.entries(manifest.icons)) {
 for (const file of fs.readdirSync('tests').filter((f) => f.endsWith('.cjs'))) {
   execFileSync(process.execPath, ['tests/' + file], { stdio: 'inherit' });
 }
+// The default suite stays offline and requires only Node. The extended suite
+// also runs both builds with trusted touch input in disposable profiles.
+if (process.argv.includes('--touch')) {
+  for (const extra of [[], ['--userscript']])
+    execFileSync(process.execPath, ['scripts/touch-test.cjs', ...extra], { stdio: 'inherit' });
+}

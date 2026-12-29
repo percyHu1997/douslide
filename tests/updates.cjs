@@ -76,6 +76,21 @@ function check(manual = false) {
   failed = false;
   assert((await check(true)).available);
   assert.equal(count, 4);
+  cache.autoUpdateCheck = true;
+  for (const invalid of [
+    null,
+    { time: Date.now(), version: 3 },
+    { time: Date.now(), version: '3.0.0-beta' },
+  ]) {
+    cache.releaseCache = invalid;
+    const repaired = await check();
+    assert(repaired.available);
+    assert.equal(repaired.version, '1.10.0');
+  }
+  assert.equal(count, 7);
+  cache.releaseCache = { time: Date.now(), failed: true };
+  assert((await check()).failed);
+  assert.equal(count, 7, 'a valid cached failure should not cause a request loop');
   console.log(
     'PASS stable releases, concurrent checks, 24-hour cache, offline recovery and opt-out',
   );

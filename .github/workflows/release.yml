@@ -31,7 +31,7 @@ jobs:
         run: |
           test "$TAG" = "v$(node -p "require('./extension/manifest.json').version")"
           node scripts/test.cjs
-          python3 scripts/package.py
+          python3 scripts/package.py --check-site
           sha256sum dist/*.zip
       - uses: actions/upload-artifact@v4
         with:
@@ -54,5 +54,5 @@ jobs:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
           gh release create "$TAG" --verify-tag --title "抖滑 $TAG" \
-            --notes "下载 douslide-${TAG#v}.zip 并解压，在扩展管理页加载解压后的文件夹。[图文安装与手动更新教程](https://percyhu1997.github.io/douslide/#install)。打开抖音网页版，在「抖滑」菜单查看手势分区指南和版本更新提醒。支持上下滑切视频、左右两侧长按 1.5 秒进入 2 倍速、下滑锁定与分区调节进度。独立开发，非官方扩展。" \
+            --notes "下载 douslide-${TAG#v}.zip 并解压，在扩展管理页加载解压后的文件夹。[图文安装与手动更新教程](https://percyhu1997.github.io/douslide/#install)。打开抖音网页版，点「抖滑」查看手势指南，或开启自动网页全屏。支持上下滑切视频、两侧长按 0.8 秒加速、下滑锁定和再次长按恢复。更新检查和手势记录位于「更多设置」。[更新记录](https://github.com/percyHu1997/douslide/blob/$TAG/CHANGELOG.md)。独立开发，非官方扩展。" \
             "douslide-${TAG#v}.zip"

@@ -25,9 +25,9 @@
 
 ### 下载并核对
 
-1. 从 [GitHub 最新正式版](https://github.com/percyHu1997/douslide/releases/latest) 下载名为 `douslide-版本号.zip` 的附件，跳过 Source code。也可直接下载[官网备用 ZIP](https://percyhu1997.github.io/douslide/douslide.zip)。
-2. 自动化助手可读取 <https://api.github.com/repos/percyHu1997/douslide/releases/latest>。例如 `tag_name` 为 `v1.9.1` 时，只选 `assets` 中 `name` 为 `douslide-1.9.1.zip` 且 `state` 为 `uploaded` 的 `browser_download_url`。版本号从当次响应读取。不要用 `zipball_url`，它指向源码。
-3. 若该版本的附件提供 `digest`，将其与下载文件的 SHA-256 比较。macOS 可用 `shasum -a 256 douslide.zip`，Windows PowerShell 可用 `Get-FileHash .\\douslide.zip -Algorithm SHA256`，按实际文件名替换。比较时忽略大小写和 `sha256:` 前缀。校验失败先停止，重新核实版本与来源。接口不可用时明确说明未核验哈希。
+1. 读取[官网文件清单](https://percyhu1997.github.io/douslide/downloads.json)，检查 `version`。本指南对应 1.10.13。已安装版本较新时请保留，避免降级。
+2. 下载[官网 ZIP](https://percyhu1997.github.io/douslide/douslide.zip)，与清单里 `sha256["douslide.zip"]` 比较。macOS 可用 `shasum -a 256 douslide.zip`，Windows PowerShell 可用 `Get-FileHash .\douslide.zip -Algorithm SHA256`。不一致时先停止，检查缓存、版本和下载来源。
+3. 官网不可用时可查 [GitHub 正式版](https://api.github.com/repos/percyHu1997/douslide/releases/latest)。例如 `tag_name` 为 `v1.10.13` 时，只选 `assets` 中名为 `douslide-1.10.13.zip` 且 `state` 为 `uploaded` 的 `browser_download_url`。跳过 Source code 和旧版本。用该附件的 `digest` 核对 SHA-256，缺少校验值时注明未核验。不同环境压缩的 ZIP 可能有不同的哈希值。
 4. 解压到用户可写、长期保留的独立文件夹，例如用户文稿目录下的 `DouSlide/extension`。先检查是否已有文件，避免覆盖其他项目。浏览器持续从这里加载，安装后保留文件夹。
 
 ### 选对目录
@@ -45,18 +45,20 @@
 ## 3. 安装油猴脚本
 
 1. 在装有脚本管理器的浏览器打开 <https://percyhu1997.github.io/douslide/douslide.user.js>。这是独立脚本，无需再加载 ZIP。
-2. 检查脚本名称、作者 percyHu1997 和两个抖音匹配域名。它使用 GM_getValue、GM_setValue、GM_deleteValue 和 GM_addStyle 保存本地偏好及添加样式。
+2. 确认脚本头部的 `@version` 与官网清单一致。下载文件时可用清单的 `sha256["douslide.user.js"]` 校验。检查脚本名称、作者 percyHu1997 和两个抖音匹配域名。它使用 GM_getValue、GM_setValue、GM_deleteValue 和 GM_addStyle 保存本地偏好及添加样式。
 3. 在管理器中确认安装并启用。如果页面只显示代码，检查管理器的用户脚本权限，或在管理器中新建脚本，用完整文件替换模板并保存。不要把代码粘贴到网页控制台。
 
 ## 4. 验证实际效果
 
 1. 打开或刷新 <https://www.douyin.com/?recommend=1>，等单列普通视频开始播放。若出现首次指南，关闭后轻触画面，确认左上角出现「抖滑」。
-2. 打开「抖滑 → 手势分区指南」。在画面中央上滑，应只切换一条视频。按住视频左右任一侧的外侧 20% 区域 1.5 秒，应进入 2 倍速，松手恢复。
-3. 没有按钮时检查个人资料、站点访问权限和启用状态，再刷新。能打开菜单但手势失效时，查看「输入检测」并排除触摸驱动只发送右键的情况。
+2. 打开「抖滑 → 手势指南」。在画面中央上滑，应只切换一条视频。按住视频左右任一侧的外侧 20% 区域 0.8 秒，应进入菜单所选倍速（默认 2×），松手恢复。再试一次，出现倍速提示后向下滑动锁定，再次长按恢复。
+3. 轻点底栏的倍速，抬手等两秒，确认「播放速度」面板保持展开。轻点扬声器并横拖滑条，确认百分比跟着变化。点空白处收起后，用鼠标悬停在图标上应能展开面板，移出面板和图标后自动收起。底栏隐藏时，可点「抖滑 → 更多设置」中的「播放速度」或「视频音量」。
+4. 主菜单应显示「手势指南」「打开时自动网页全屏」「长按倍速」「更多设置」。自动网页全屏默认关闭。用户希望开启时，打开开关，确认视频铺满网页且浏览器标签栏仍然可见。手动退出后，本页切换视频应保持普通模式。[查看菜单截图与教程](https://percyhu1997.github.io/douslide/fullscreen.html)
+5. 没有按钮时检查个人资料、站点访问权限和启用状态，再刷新。能打开菜单但手势失效时，查看「更多设置 → 最近手势」并排除触摸驱动只发送右键的情况。
 
 AI 助手请报告浏览器、安装方式、版本、实际安装目录或脚本名称，以及验证到哪一步。只有文件时写「已下载，待加载」。看见启用状态但未测试网页时写「已启用，待验证」。不能模拟真实触屏时明确标注「触屏待实测」。
 
 ## 5. 更新与移除
 
 - ZIP 版先备份原目录，再将校验过的扩展文件放回原路径，在扩展管理页点「重新加载」并刷新抖音。需要卸载时先在管理页移除扩展，保留其他文件。
-- 油猴版在脚本管理器更新、停用或删除。要重置偏好，可先点抖滑菜单的「清除脚本设置」。
+- 油猴版在脚本管理器更新、停用或删除。要重置偏好，可先点「抖滑 → 更多设置 → 清除脚本设置」。

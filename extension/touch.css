@@ -46,6 +46,8 @@ video.dt-zoom {
 .dt-clean
   :is(
     .xgplayer-controls,
+    .douyin-player-controls,
+    dy-controls,
     xg-controls,
     [data-e2e='video-desc'],
     [data-e2e='video-author-name'],
@@ -63,8 +65,20 @@ video.dt-zoom {
   visibility: visible !important;
   pointer-events: auto !important;
 }
+/* The site's transient flyout can stay mounted for its own event handlers.
+   Clip it to the original trigger while the touch panel is in front. */
+html.dt-on [data-dt-clip] {
+  clip-path: inset(0) !important;
+}
 @supports not (scale: 1) {
   video.dt-zoom {
     transform: scale(var(--dt-scale)) !important;
   }
+}
+/* Keep the site's controls visible between the first tap and the choice. */
+html.dt-on
+  :is(xg-controls, .xgplayer-controls, dy-controls, .douyin-player-controls)[data-dt-menu] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
 }

@@ -5,7 +5,10 @@
     list = '[data-e2e="slideList"]';
   const area = active + ',[data-e2e="feed-item"],.xgplayer,.dySwiperSlide,video';
   const exclude =
-    'button,a,input,textarea,select,[role=slider],[role=button],[contenteditable=true],xg-controls,.xgplayer-controls,.xgplayer-progress,[data-e2e*="comment"],[role=dialog] input';
+    'button,a,input,textarea,select,[role=slider],[role=button],[contenteditable=true],[data-e2e*="comment"],[role=dialog] input,' +
+    playerControls +
+    ',' +
+    nativeTimeline;
   const visible = (n) => {
     const r = n.getBoundingClientRect();
     return (
@@ -19,48 +22,16 @@
     );
   };
   const find = (s, p = document) => [...p.querySelectorAll(s)].find(visible);
-  const host = document.createElement('div'),
-    ui = host.attachShadow({ mode: 'open' });
-  host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none';
-  root.append(host);
-  ui.innerHTML = `<style>
-*{box-sizing:border-box}button,aside,output{font:500 15px/1.4 system-ui;color:white;pointer-events:auto}
-button,aside,output{border:1px solid #ffffff26;background:#191b23ed;box-shadow:0 5px 22px #0002;backdrop-filter:blur(18px)}
-button{min-height:44px;border-radius:22px;padding:0 15px;cursor:pointer;touch-action:manipulation}
-button:hover{background:#32333d}button:active{transform:scale(.97)}
-#pill,#quick,#works{color:rgba(255,255,255,.78);background:rgba(12,14,18,.47);border:1px solid #ffffff14;box-shadow:none;backdrop-filter:blur(10px);text-shadow:0 1px 3px #0007;transition:background .16s,color .16s,opacity .26s}
-:host([data-idle]) :is(#pill,#quick,#works){opacity:0;pointer-events:none}
-:host([data-idle]) :is(#pill,#quick,#works):focus-visible{opacity:1;pointer-events:auto}
-#pill:hover,#quick:hover,#works:hover{background:rgba(12,14,18,.68);color:#fff}
-#quick{margin-left:84px;font-weight:650;min-width:52px}#quick[aria-pressed=true]{background:rgba(21,49,46,.63);color:#c4e4da}
-#works{margin-left:146px;font-size:14px}
-#works,#quick,#pill,aside{position:absolute;left:var(--x,16px);top:var(--y,80px)}
-#pill{display:flex;gap:8px;align-items:center;font-size:14px}
-i{width:9px;height:9px;border-radius:50%;background:#94bbaeaa}i.off{background:#aaa}
-aside{margin-top:50px;width:min(288px,90vw);border-radius:22px;padding:16px;max-height:65vh;overflow:auto}
-aside button{display:flex;align-items:center;justify-content:space-between;width:100%;background:#ffffff0b;border:0;border-radius:12px;margin:5px 0;box-shadow:none}
-b{color:#77e7d7;font-size:14px}p{font-size:13px;color:#c2c4ce;line-height:1.7;margin:12px 4px 4px}
-output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10px 22px;border-radius:22px;pointer-events:none}
-#pill[data-update]:after{content:"";position:absolute;right:1px;top:1px;background:#5cf4cd;height:9px;width:9px;border-radius:50%}
-#pill[data-update] i{background:#5cf4cd;box-shadow:0 0 0 3px #5cf4cd42}
-#getUpdate{display:block;padding:10px 8px;margin:4px;background:#74f4d21a;color:#92ffe7;border-radius:10px;font-size:14px;text-decoration:none}
-#updateStatus:empty{display:none}
-[hidden]{display:none!important}</style>
-<button id="pill" aria-expanded="false"><i></i>抖滑</button><button id="quick" aria-label="切换 2 倍速" aria-pressed="false">2×</button>
-<button id="works">作者作品</button>
-<aside hidden><a hidden id="getUpdate" href="https://percyhu1997.github.io/douslide/#update" target="_blank" rel="noopener noreferrer"></a><button id="help">手势分区指南<b>›</b></button><button id="full">全屏显示<b>⛶</b></button>
-<button id="clean">清屏播放<b>关</b></button><button id="zoom">画面缩放<b>1×</b></button><button id="hide">自动隐藏按钮<b></b></button><button id="on">滑动切换<b></b></button><button id="speed">两侧长按倍速<b></b></button><button id="scrub">触控进度条<b></b></button><button id="dist">滑动灵敏度<b></b></button>
-<button id="checkVersion">检查更新<b id="localVersion"></b></button><button id="autoCheck">每日自动检查<b></b></button><p id="updateStatus" role="status"></p>
-<p>进度条上方横拖微调 · 条上直接定位<br>左滑看作者作品 · 再左滑或右滑收起<br>上下滑切视频 · 图文左右翻页<br>两侧按住 1.5 秒进入 2×，下滑锁定 · 点 2× 恢复<br>双指轻点清屏 · 张合缩放<br>右滑或点画面收起评论<br>Shift + 右键打开原菜单</p><p id="panelState"></p><p id="lastInput">输入检测 · 等待手势</p></aside><output hidden></output>`;
+  if (!claimPlayer(root)) return;
+  const { host, ui } = mountPanel(root);
   const $ = (s) => ui.querySelector(s),
     panel = $('aside'),
     pill = $('#pill'),
     tip = $('output');
-  let opts = { hide: true, on: true, speed: true, scrub: true, dist: 52 },
+  let opts = { ...defaultOptions },
     g = null,
     timer,
-    block = null,
-    last = 0;
+    block = null;
   const historyLabels = [];
   function trace(type, result) {
     const label = type + ' · ' + result;
@@ -77,78 +48,109 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
   }
   function menu(show) {
     wake();
+    if (show) showMore(false);
     panel.hidden = !show;
     pill.setAttribute('aria-expanded', String(show));
   }
-  function render() {
-    root.classList.toggle('dt-on', opts.on);
-    $('i').classList.toggle('off', !opts.on);
-    $('#hide b').textContent = opts.hide ? '3 秒' : '关';
-    $('#on b').textContent = opts.on ? '开' : '关';
-    $('#speed b').textContent = opts.speed ? '2×' : '关';
-    $('#scrub b').textContent = opts.scrub ? '开' : '关';
-    $('#dist b').textContent = { 36: '高', 52: '标准', 80: '低' }[opts.dist];
+  function showMore(show, keyboard = false) {
+    panel.toggleAttribute('data-more', show);
+    panel.scrollTop = 0;
+    if (keyboard) $(show ? '#back' : '#more').focus();
   }
-  douCall(chrome.storage.local, 'get', opts).then((o) => {
-    opts = o;
+  $('#more').onclick = (e) => showMore(true, e.detail === 0);
+  $('#back').onclick = (e) => showMore(false, e.detail === 0);
+  function render() {
+    root.classList.toggle('dt-on', opts.on && !host.hasAttribute('data-live'));
+    renderPanel(ui, opts);
+  }
+  function persist(patch) {
+    saveOptions(patch).catch(() => toast('设置未保存，请刷新页面重试', 1800));
+  }
+  function saveOptionsAndRender(patch) {
+    // Other Douyin windows may have changed unrelated preferences.
+    persist(patch);
     render();
     wake();
-    layout();
-  });
-  for (const k of ['on', 'speed', 'scrub', 'dist', 'hide'])
+  }
+  for (const button of ui.querySelectorAll('#rates button')) {
+    button.onclick = () => {
+      const rate = Number(button.dataset.rate);
+      opts.speed = rate !== 0;
+      if (rate) opts.rate = rate;
+      if (locked) {
+        if (!rate || !ownsSpeed(locked) || locked.v !== activeVideo()) unlock();
+        else locked.v.playbackRate = locked.rate = rate;
+      }
+      saveOptionsAndRender({ speed: opts.speed, rate: opts.rate });
+    };
+  }
+  for (const k of ['on', 'scrub', 'dist', 'hide'])
     $('#' + k).onclick = () => {
+      if (k === 'on' || k === 'scrub') cancelInput();
       opts[k] = k === 'dist' ? { 36: 52, 52: 80, 80: 36 }[opts.dist] : !opts[k];
-      if (chrome.runtime?.id) douCall(chrome.storage.local, 'set', opts);
-      render();
-      wake();
+      gestureRecorder?.write('option', { name: k, value: opts[k] });
+      saveOptionsAndRender({ [k]: opts[k] });
     };
   installUpdateMenu(ui, wake);
   const quick = $('#quick');
   let locked = null;
   function playing(scope = document) {
-    return [...scope.querySelectorAll('video')]
-      .filter(visible)
-      .sort(
-        (a, b) =>
-          Number(a.paused) - Number(b.paused) ||
-          b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight,
-      )[0];
+    let best;
+    for (const candidate of scope.querySelectorAll('video')) {
+      if (!visible(candidate)) continue;
+      if (
+        !best ||
+        (best.paused && !candidate.paused) ||
+        (best.paused === candidate.paused &&
+          candidate.clientWidth * candidate.clientHeight > best.clientWidth * best.clientHeight)
+      )
+        best = candidate;
+    }
+    return best;
   }
   function unlock() {
     if (!locked) return;
-    if (locked.v.playbackRate === 2) locked.v.playbackRate = locked.old;
+    restoreSpeed(locked);
     locked = null;
     quick.setAttribute('aria-pressed', 'false');
   }
-  quick.onclick = () => toggleFast(playing());
+  quick.onclick = () => toggleFast(activeVideo());
   function toggleFast(v) {
     menu(false);
+    if (locked && (locked.v !== v || !ownsSpeed(locked))) unlock();
     if (locked) {
       unlock();
       toast('已恢复原速');
       return;
     }
     if (!v || v.paused) return toast('请先播放视频');
-    locked = { v, old: v.playbackRate, src: v.currentSrc };
-    v.playbackRate = 2;
+    locked = applySpeed(v, opts.rate);
     quick.setAttribute('aria-pressed', 'true');
-    toast('已开启 2× · 再点恢复');
+    toast('已开启 ' + opts.rate + '× · 再点恢复');
   }
   window.addEventListener('pagehide', unlock);
-  pill.onclick = () => {
-    menu(panel.hidden);
-    if (!panel.hidden) {
-      const card = find('#relatedVideoCard');
-      $('#panelState').textContent = commentsOpen()
-        ? '评论区已展开'
-        : worksTab()
-          ? '作品列表已展开'
-          : card
-            ? '侧栏已展开'
-            : '';
+  pill.onclick = () => menu(panel.hidden);
+  let pendingWebFull = false;
+  $('#autoWebFull').onclick = () => {
+    opts.autoWebFull = !opts.autoWebFull;
+    pendingWebFull = opts.autoWebFull;
+    saveOptionsAndRender({ autoWebFull: opts.autoWebFull });
+    if (pendingWebFull) {
+      menu(false);
+      layout();
+      if (pendingWebFull) toast('播放器就绪后将进入网页全屏', 1800);
     }
   };
+  window.addEventListener(
+    'click',
+    (e) => {
+      if (pendingWebFull && e.isTrusted && e.target?.closest?.(webFullSelector))
+        pendingWebFull = false;
+    },
+    true,
+  );
   $('#full').onclick = async () => {
+    pendingWebFull = false;
     menu(false);
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -160,7 +162,14 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
   window.addEventListener(
     'keydown',
     (e) => {
+      if (e.isTrusted && ['Escape', 'y', 'Y'].includes(e.key)) pendingWebFull = false;
+      if (e.isTrusted && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)) feedTurns.cancel();
       if (e.key === 'Escape') {
+        if (controlTap.close()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
         if (guide.open) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -168,10 +177,8 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
           return;
         }
         if (!panel.hidden) menu(false);
-        else if (zoomed) {
-          resetZoom();
-          $('#zoom b').textContent = '1×';
-        } else if (cleanBox) clean(false);
+        else if (zoomed) resetZoom();
+        else if (cleanBox) clean(false);
         else if (commentsOpen()) closeComments();
       }
     },
@@ -188,7 +195,14 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     if (!scope) return null;
     const picture = scope.querySelector('video') || scope;
     const r = picture.getBoundingClientRect();
-    const search = scope.closest(list) || scope.parentElement || scope;
+    // Most layouts put the author inside this card. Search the wider feed
+    // only when the site renders its caption in a sibling overlay.
+    const local = findNickIn(scope, r);
+    if (local) return local;
+    const parent = scope.closest(list) || scope.parentElement;
+    return parent && parent !== scope ? findNickIn(parent, r, scope) : null;
+  }
+  function findNickIn(search, r, skip) {
     const walker = document.createTreeWalker(search, NodeFilter.SHOW_TEXT);
     let best = null,
       score = Infinity;
@@ -199,6 +213,7 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
       const el = n.parentElement;
       if (
         !el ||
+        skip?.contains(el) ||
         el.closest('a,button,[role=tab],[data-e2e*="comment"],[contenteditable=true]') ||
         !visible(el)
       )
@@ -221,8 +236,10 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
   }
   let worksPanel = null,
     openedBy = null,
-    closeAt = -Infinity;
+    worksChange = null;
   function inWorks(t) {
+    // The site may create the drawer between the click and our layout pass.
+    if (!worksPanel && t.closest('#relatedVideoCard')) syncWorks();
     if (t.closest('.dt-works')) return true;
     // The website may mount the scroll pane next to the tab strip.
     if (!worksPanel?.isConnected || !t.getBoundingClientRect) return false;
@@ -236,20 +253,81 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
       !t.closest('nav,header,input,textarea')
     );
   }
-  // Each completed horizontal gesture performs only one panel transition.
-  function dismissSwipe() {
-    if (!worksTab()) return false;
-    closeWorks();
+  // A click on the nickname toggles the drawer. During a transition the tab
+  // still describes the old state, so remember the user's last intent and
+  // wait for the first click to take effect before issuing another one.
+  function cancelWorksChange() {
+    if (worksChange) clearTimeout(worksChange.timer);
+    worksChange = null;
+  }
+  function samePlayer(a) {
+    return a.video === activeVideo() && a.src === a.video?.currentSrc;
+  }
+  function queueWorksSwipe() {
+    if (!worksChange) return false;
+    if (!samePlayer(worksChange)) {
+      cancelWorksChange();
+      return false;
+    }
+    worksChange.wanted = !worksChange.wanted;
+    trace('作品列表', worksChange.wanted ? '待展开' : '待收起');
     return true;
   }
-  function closeWorks() {
-    const now = performance.now();
-    if (now - closeAt < 380 || !syncWorks()) return;
-    closeAt = last = now;
-    const nick = openedBy?.isConnected && visible(openedBy) ? openedBy : currentNick(null);
-    if (nick) nick.click();
-    else toast('请点作者昵称收起作品');
-    setTimeout(syncWorks, 320);
+  function dismissSwipe() {
+    if (queueWorksSwipe()) return true;
+    if (!syncWorks()) return false;
+    requestWorks(false);
+    return true;
+  }
+  function worksAnimating(box) {
+    // The tab can become visible before the drawer accepts another click.
+    return [box, box?.parentElement].some((node) =>
+      node
+        ?.getAnimations?.()
+        .some(
+          (a) =>
+            a.playState === 'running' &&
+            /^(transform|translate|width|max-width|left|right)$/.test(a.transitionProperty),
+        ),
+    );
+  }
+  function requestWorks(open, t) {
+    const nick =
+      currentNick(t) ||
+      (!open && openedBy?.nick.isConnected && samePlayer(openedBy) && visible(openedBy.nick)
+        ? openedBy.nick
+        : null);
+    if (!nick) return toast(open ? '请在视频左下角点作者昵称' : '请点作者昵称收起作品');
+    const video = activeVideo();
+    const change = { video, src: video?.currentSrc, wanted: open };
+    worksChange = change;
+    openedBy = open ? { ...change, nick } : null;
+    const start = performance.now();
+    const previousBox = worksPanel;
+    nick.click();
+    trace('作品列表', open ? '展开' : '收起');
+    function check() {
+      if (worksChange !== change) return;
+      if (document.hidden || !samePlayer(change)) return cancelWorksChange();
+      const shown = syncWorks();
+      const elapsed = performance.now() - start;
+      // The compositor can finish before the site's transition-end handler
+      // has re-enabled its toggle. Confirm idle on two consecutive samples.
+      const ready = shown === open && elapsed >= 180 && !worksAnimating(worksPanel || previousBox);
+      if (ready && change.ready) {
+        cancelWorksChange();
+        if (change.wanted !== shown) requestWorks(change.wanted);
+      } else if (elapsed < 720) {
+        change.ready = ready;
+        change.timer = setTimeout(check, 40);
+      } else {
+        // Never blindly retry a toggle, which could undo a delayed open.
+        cancelWorksChange();
+        trace('作品列表', '未确认切换');
+      }
+    }
+    syncWorks();
+    requestAnimationFrame(check);
   }
   // Douyin keeps a collapsed panel mounted and clipped behind the player.
   // Check hit testing as well as layout bounds before intercepting a later tap.
@@ -265,9 +343,9 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
   function worksTab() {
     return [...document.querySelectorAll('[role="tab"]')].find(
       (n) =>
-        (exposed(n) || n.closest('.dt-follow')) &&
+        n.getAttribute('aria-selected') !== 'false' &&
         /^(TA|他|她)的作品$/i.test(n.textContent.replace(/\s/g, '')) &&
-        n.getAttribute('aria-selected') !== 'false',
+        (exposed(n) || n.closest('.dt-follow')),
     );
   }
   function syncWorks() {
@@ -286,37 +364,30 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
       worksPanel = box;
       box?.classList.add('dt-works');
     }
-    $('#works').textContent = tab ? '收起作品' : '作者作品';
     return !!tab;
   }
-  function showWorks(t, want) {
-    if (!want) return closeWorks();
-    const open = syncWorks();
-    if (open === want) return;
-    const nick = currentNick(t);
-    if (!nick) return toast('请在视频左下角点作者昵称');
-    openedBy = nick;
-    nick.click();
-    setTimeout(syncWorks, 320);
+  function showWorks(t) {
+    requestWorks(true, t);
   }
-  $('#works').onclick = () => {
-    menu(false);
-    showWorks(null, !syncWorks());
-  };
-
   // Idle controls stay reachable by touch, keyboard, or a small pointer movement.
   let idleTimer = 0,
-    idle = false;
-  function wake() {
-    idle = false;
-    host.removeAttribute('data-idle');
-    clearTimeout(idleTimer);
+    idleAt = 0;
+  function hideIfIdle() {
+    idleTimer = 0;
     if (!opts.hide) return;
-    idleTimer = setTimeout(() => {
-      if (!panel.hidden || g || ui.querySelector('.drag') || pinching) return wake();
-      idle = true;
-      host.setAttribute('data-idle', '');
-    }, 3000);
+    const remaining = idleAt - performance.now();
+    if (remaining > 0) {
+      idleTimer = setTimeout(hideIfIdle, remaining);
+      return;
+    }
+    if (!panel.hidden || g || ui.querySelector('.drag') || pinching) return wake();
+    host.setAttribute('data-idle', '');
+  }
+  function wake() {
+    if (host.hasAttribute('data-idle')) host.removeAttribute('data-idle');
+    if (!opts.hide) return;
+    idleAt = performance.now() + 3000;
+    if (!idleTimer) idleTimer = setTimeout(hideIfIdle, 3000);
   }
   window.addEventListener('pointerdown', wake, true);
   window.addEventListener(
@@ -329,23 +400,29 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
   window.addEventListener('keydown', wake, true);
   ui.addEventListener('focusin', wake);
   function activeVideo() {
-    return playing(find(active) || document) || playing();
+    const current = find(active);
+    return (current && playing(current)) || playing();
   }
   let cleanBox = null,
+    cleanVideo = null,
     zoomed = null,
+    zoomSrc = null,
     zoom = 1,
     pinching = null,
     multiUntil = 0;
   function resetZoom() {
-    zoomed?.classList.remove('dt-zoom');
-    zoomed?.style.removeProperty('--dt-scale');
-    zoomed?.style.removeProperty('--dt-origin');
+    if (!zoomed) return;
+    zoomed.classList.remove('dt-zoom');
+    zoomed.style.removeProperty('--dt-scale');
+    zoomed.style.removeProperty('--dt-origin');
     zoomed = null;
+    zoomSrc = null;
     zoom = 1;
+    $('#zoom b').textContent = '1×';
   }
   function zoomTo(v, scale, x, y) {
     if (!v) return;
-    if (zoomed !== v) resetZoom();
+    if (zoomed !== v || zoomSrc !== v.currentSrc) resetZoom();
     if (scale <= 1.025) {
       resetZoom();
       return;
@@ -361,6 +438,7 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
       );
     }
     zoomed = v;
+    zoomSrc = v.currentSrc;
     zoom = Math.min(3, scale);
     v.style.setProperty('--dt-scale', zoom);
     v.classList.add('dt-zoom');
@@ -368,15 +446,16 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
   function clean(on) {
     cleanBox?.classList.remove('dt-clean');
     cleanBox = null;
+    cleanVideo = null;
     if (on) {
       const v = activeVideo();
       cleanBox = v?.closest(active + ',[data-e2e="feed-item"]') || v?.closest('.xgplayer');
       if (!cleanBox) return toast('请先打开视频');
+      cleanVideo = { v, src: v.currentSrc };
       cleanBox.classList.add('dt-clean');
     }
     $('#clean b').textContent = cleanBox ? '开' : '关';
     if (cleanBox) {
-      idle = true;
       host.setAttribute('data-idle', '');
     }
   }
@@ -466,8 +545,8 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
   function commentTab() {
     return [...document.querySelectorAll('[role="tab"],.semi-tabs-tab')].find(
       (n) =>
-        exposed(n) &&
         n.textContent.includes('评论') &&
+        exposed(n) &&
         (n.getAttribute('aria-selected') === 'true' ||
           n.matches('.semi-tabs-tab-active,[data-state="active"]')),
     );
@@ -518,7 +597,7 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
       trace('评论', '无关闭按钮');
       return false;
     }
-    lastComment = last = now;
+    lastComment = now;
     const target = x.closest('button,[role=button]') || x;
     target.dispatchEvent(
       new MouseEvent('click', { view: window, bubbles: true, cancelable: true }),
@@ -539,12 +618,20 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     return true;
   }
   function lockSpeed(a) {
-    if (!a?.rate || a.pinned || locked) return;
-    locked = { v: a.video, old: a.rate, src: a.video.currentSrc };
+    if (
+      !a?.boost ||
+      a.pinned ||
+      locked ||
+      !a.video.isConnected ||
+      !ownsSpeed(a.boost) ||
+      a.video !== activeVideo()
+    )
+      return;
+    locked = a.boost;
     a.pinned = true;
     quick.setAttribute('aria-pressed', 'true');
     wake();
-    toast('已锁定 2× · 点 2× 恢复', 1250);
+    toast('已锁定 ' + locked.rate + '× · 再次长按恢复', 1250);
   }
   const motionOK = () =>
     CSS.supports('translate', '0px') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -579,103 +666,129 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
         ];
     a.video.animate(frames, { duration: commit ? 155 : 248, easing: 'cubic-bezier(.2,.75,.23,1)' });
   }
+  // A nickname click toggles the real drawer. Never click to preview an
+  // unconfirmed swipe: a delayed rollback can close the next real gesture.
+  // Only an already-open drawer follows the finger before release.
   function movePanel(a, dx) {
-    if (!motionOK() || !a || a.rate || a.comment || commentsBox) return;
+    if (!motionOK() || !a || a.holdTriggered || a.comment || commentsBox) return;
+    // dt-follow disables CSS transitions. Applying it as the previous
+    // drawer closes can cut that transition short and lose the next click.
+    if (worksChange) return;
     if (!a.slide) {
       if (Math.abs(dx) < 18) return;
-      const open = syncWorks();
-      if (!open) {
-        if (
-          dx > 0 ||
-          a.t
-            .closest(active + ',.xgplayer')
-            ?.querySelector('img[src*="aweme-images"],img[src*="aweme_images"]')
-        )
-          return;
-        const nick = currentNick(a.t);
-        if (!nick) return;
-        openedBy = nick;
-        nick.click();
-      }
-      a.slide = { open };
-    }
-    const slide = a.slide;
-    slide.dx = dx;
-    function follow() {
-      if (slide.ended) return;
       const box = sideBox(worksTab());
-      if (!box || box.getBoundingClientRect().width < 150) {
-        if (performance.now() - a.start < 850) slide.raf = requestAnimationFrame(follow);
-        return;
-      }
-      slide.box = box;
-      const width = box.getBoundingClientRect().width;
-      const x = slide.open ? Math.abs(slide.dx) : width + Math.min(0, slide.dx);
-      box.style.setProperty('--dt-panel', Math.max(0, Math.min(width - 2, x)) + 'px');
-      box.classList.add('dt-follow');
+      if (!box || box.getBoundingClientRect().width < 150) return;
+      a.slide = { box };
     }
-    cancelAnimationFrame(slide.raf);
-    follow();
+    const { box } = a.slide;
+    const width = box.getBoundingClientRect().width;
+    box.style.setProperty('--dt-panel', Math.min(width - 2, Math.abs(dx)) + 'px');
+    box.classList.add('dt-follow');
   }
   function settlePanel(a, commit) {
-    const s = a?.slide;
-    if (!s) return false;
-    s.ended = true;
-    cancelAnimationFrame(s.raf);
-    const box = s.box;
-    const hide = s.open ? commit : !commit;
-    if (box) {
-      const start = getComputedStyle(box).translate;
-      box.classList.remove('dt-follow');
-      box.style.removeProperty('--dt-panel');
-      if (!hide)
-        box.animate([{ translate: start }, { translate: '0px' }], {
-          duration: 180,
-          easing: 'ease-out',
-        });
-    }
-    last = performance.now();
-    if (hide) {
-      if (worksTab()) closeWorks();
-      else
-        setTimeout(() => {
-          if (worksTab()) closeWorks();
-        }, 220);
-    }
-    setTimeout(syncWorks, 280);
+    if (!a?.slide) return false;
+    const { box } = a.slide;
+    a.slide = null;
+    const start = getComputedStyle(box).translate;
+    box.classList.remove('dt-follow');
+    box.style.removeProperty('--dt-panel');
+    if (commit) dismissSwipe();
+    else
+      box.animate([{ translate: start }, { translate: '0px' }], {
+        duration: 180,
+        easing: 'ease-out',
+      });
     return true;
   }
 
-  function layout() {
-    commentsOpen();
-    if (zoomed && (!zoomed.isConnected || !visible(zoomed) || zoomed !== activeVideo())) {
-      resetZoom();
-      $('#zoom b').textContent = '1×';
+  // Keep the native back/exit row reachable even before a live overlay
+  // finishes mounting, including unlabeled icon-only buttons.
+  function toolbarTop(top, height) {
+    return Math.max(80, Math.min(height - 55, top + 80));
+  }
+  function liveRoom() {
+    if (/^\/(?:live|webcast)(?:\/|$)/.test(location.pathname)) return true;
+    const exit = find(
+      '[aria-label*="退出直播"],[title*="退出直播"],[aria-label*="从直播退出"],[title*="从直播退出"],[data-e2e="live-room"],[data-e2e="live-room-close"]',
+    );
+    if (exit) return true;
+    return [...document.querySelectorAll('iframe[src*="live.douyin.com"]')].some((frame) => {
+      const r = frame.getBoundingClientRect();
+      return r.width >= innerWidth * 0.5 && r.height >= innerHeight * 0.5 && visible(frame);
+    });
+  }
+  function checkRoom() {
+    const live = liveRoom();
+    if (live !== host.hasAttribute('data-live')) {
+      host.toggleAttribute('data-live', live);
+      gestureRecorder?.write('room', { active: live });
+      root.classList.toggle('dt-on', opts.on && !live);
+      if (live) {
+        cancelInput();
+        if (guide.open) guide.close();
+        if (cleanBox) clean(false);
+        resetZoom();
+        menu(false);
+        unlock();
+        tip.hidden = true;
+      }
     }
-    if (cleanBox && (!cleanBox.isConnected || !visible(cleanBox))) clean(false);
-    syncWorks();
+    if (live) host.hidden = true;
+    return live;
+  }
+  function layout() {
+    if (document.hidden || checkRoom()) return;
+    // A cached neighbouring player can remain visible. The current one may
+    // also reuse its video node, so check both identity and source.
+    const v = g?.speedStart || locked || zoomed || cleanBox ? activeVideo() : null;
+    // Switching cards cancels a hold, but the next vertical stroke can
+    // already be in progress on an edge of the outgoing video.
     if (
-      locked &&
-      (!locked.v.isConnected ||
-        !visible(locked.v) ||
-        locked.v.currentSrc !== locked.src ||
-        locked.v.playbackRate !== 2)
+      g?.speedStart &&
+      (g.holdTriggered || g.axis !== 'y') &&
+      (g.video !== v || v?.currentSrc !== g.src)
     )
-      unlock();
+      stop(true);
+    if (locked && (locked.v !== v || !ownsSpeed(locked))) unlock();
+    if (zoomed && (zoomed !== v || zoomSrc !== v.currentSrc)) resetZoom();
+    if (
+      cleanBox &&
+      (!cleanBox.isConnected ||
+        !visible(cleanBox) ||
+        cleanVideo.v !== v ||
+        cleanVideo.src !== v.currentSrc)
+    )
+      clean(false);
+    commentsOpen();
+    syncWorks();
     const p = find(active) || find('.xgplayer') || find(list) || find('video');
-    host.hidden = !p;
-    if (!p) return;
+    if (!p) {
+      if (!host.hidden) {
+        host.hidden = true;
+        cancelInput();
+        if (guide.open) guide.close();
+        if (!panel.hidden) menu(false);
+      }
+      return;
+    }
+    if (host.hidden) host.hidden = false;
+    // The feed mounts asynchronously. Retry discovery only until its first
+    // page-mode control is ready, then respect manual exits across card changes.
+    if (pendingWebFull && !guide.open && !g) {
+      const scope = find(active) || activeVideo()?.closest('.xgplayer,.douyin-player');
+      pendingWebFull = !enterWebFullscreen(scope);
+    }
     const r = p.getBoundingClientRect();
     host.style.setProperty('--x', Math.max(10, Math.min(innerWidth - 306, r.left + 14)) + 'px');
-    host.style.setProperty('--y', Math.max(12, Math.min(innerHeight * 0.22, r.top + 14)) + 'px');
+    host.style.setProperty('--y', toolbarTop(r.top, innerHeight) + 'px');
   }
-  layout();
   setInterval(layout, 900);
   const screenSeek = installSeek(
     ui,
-    () => playing(find(active) || document) || playing(),
+    activeVideo,
     () => opts.scrub && !host.hidden && !cleanBox,
     () => {
+      feedTurns.cancel();
       menu(false);
       stop(true);
       block = null;
@@ -684,8 +797,15 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     trace,
     () => !!g || performance.now() - pan.time < 200,
   );
-  const speedPercent = 20;
   const guide = document.createElement('dialog');
+  const controlTap = installControlTap(
+    () => opts.on && !host.hidden && !cleanBox && !guide.open,
+    activeVideo,
+    trace,
+    ui,
+    unlock,
+    () => menu(false),
+  );
   guide.id = 'guide';
   guide.setAttribute('aria-labelledby', 'guideTitle');
   buildGuide(guide, speedPercent, seekBandHeight);
@@ -696,12 +816,14 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     const b = screenSeek.bounds();
     const r = (find(active) || find('.xgplayer') || find('video'))?.getBoundingClientRect();
     const top = Math.max(0, r?.top || 0);
+    const v = activeVideo();
+    const player = v && (v.closest('.xgplayer') || v).getBoundingClientRect();
     const real = b && b.top - top > 330 && b.bottom <= innerHeight + 1;
     const map = $('#map');
     map.classList.toggle('sample', !real);
     Object.assign(map.style, {
-      left: real ? b.left + 'px' : '3vw',
-      width: real ? b.width + 'px' : '94vw',
+      left: real ? (player || b).left + 'px' : '3vw',
+      width: real ? (player || b).width + 'px' : '94vw',
       top: real ? top + 'px' : '2vh',
       height: real ? b.bottom - top + 'px' : '96vh',
     });
@@ -710,69 +832,157 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
   function showGuide() {
     if (guide.open) return;
     pendingGuide = false;
-    stop(true);
+    cancelInput();
     menu(false);
     tip.hidden = true;
     positionGuide();
     guide.showModal();
-    if (chrome.runtime?.id) douCall(chrome.storage.local, 'set', { zoneGuideSeen: true });
+    persist({ zoneGuideSeen: true });
   }
   $('#help').onclick = showGuide;
   $('#gotIt').onclick = () => guide.close();
   guide.onclose = () => wake();
-  douCall(chrome.storage.local, 'get', { zoneGuideSeen: false }).then(
-    (o) => (pendingGuide = !o.zoneGuideSeen),
+  window.addEventListener('popstate', layout);
+  window.navigation?.addEventListener('currententrychange', layout);
+  loadOptions({ ...defaultOptions, zoneGuideSeen: false }).then(
+    (stored) => {
+      opts = normalizeOptions(stored);
+      pendingWebFull = opts.autoWebFull;
+      pendingGuide = !stored?.zoneGuideSeen;
+      render();
+      wake();
+      layout();
+    },
+    () => {
+      render();
+      wake();
+      toast('暂时无法读取设置，已使用默认值', 1800);
+    },
   );
   setInterval(() => {
+    if (document.hidden) return;
     if (guide.open) {
       positionGuide();
       return;
     }
-    if (
-      !pendingGuide ||
-      document.hidden ||
-      host.hidden ||
-      g ||
-      cleanBox ||
-      !panel.hidden ||
-      ui.querySelector('.drag')
-    )
+    if (!pendingGuide || host.hidden || g || cleanBox || !panel.hidden || ui.querySelector('.drag'))
       return;
     if (!guideReadyAt) guideReadyAt = performance.now();
     if (screenSeek.bounds() || performance.now() - guideReadyAt >= 2500) showGuide();
   }, 500);
 
+  installGestureLog({
+    ui,
+    menu,
+    toast,
+    options: () => opts,
+    player: () => {
+      const video = activeVideo();
+      return { video, card: video?.closest(active) || find(active) };
+    },
+    areaFor(t) {
+      if (
+        host.hidden ||
+        guide.open ||
+        t === host ||
+        !t?.closest ||
+        t.closest('input,textarea,select,[contenteditable=true]')
+      )
+        return null;
+      if (t.closest('[data-e2e="video-switch-next-arrow"],[data-e2e="video-switch-prev-arrow"]'))
+        return 'arrow';
+      if (t.closest('.dt-works,.dt-comments,#relatedVideoCard,[data-e2e="comment-list"]'))
+        return 'sidebar';
+      if (t.closest(nativeTimeline)) return 'timeline';
+      if (t.closest(playerControls)) return 'controls';
+      if (!t.closest(area + ',' + list)) return 'outside';
+      if (
+        t.closest(
+          'a[href^="https://live.douyin.com/"],a[href^="//live.douyin.com/"],a[href^="/live/"]',
+        )
+      )
+        return 'live-link';
+      return t.closest(exclude) ? 'excluded' : 'player';
+    },
+  });
+  const feedTurns = createVideoTurns({
+    activeVideo,
+    find,
+    active,
+    list,
+    trace,
+    sendKey,
+    recorder: () => gestureRecorder,
+    enabled: () => opts.on && !document.hidden && !host.hidden && !guide.open,
+  });
   const roll = { at: -Infinity, dy: 0, video: null };
-  function verticalWheel(e, now) {
+  function resetRoll() {
+    clearTimeout(roll.end);
+    roll.anim?.cancel();
+    Object.assign(roll, {
+      anim: null,
+      video: null,
+      at: -Infinity,
+      dy: 0,
+      fired: false,
+      quiet: 0,
+      rising: 0,
+      impulse: 0,
+      period: 0,
+      pulse: null,
+    });
+  }
+  function finishVertical(d, target) {
+    // Pointer/touch won. Consume any matching wheel tail but let the next
+    // real contact start immediately, even within the same animation.
+    fingerSwipe = null;
+    resetRoll();
+    const now = performance.now();
+    Object.assign(roll, {
+      at: now,
+      firedAt: now,
+      dy: d === 'next' ? 1 : -1,
+      fired: true,
+      released: true,
+    });
+    turn(d, target);
+  }
+  function verticalWheel(e, now, overOverlay) {
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
-    const dy = e.deltaY * unit;
-    const dt = now - roll.at;
-    if (dt > 180 || (dt > 65 && roll.dy * dy < 0)) {
+    const step = verticalStep(roll, e.deltaY * unit, now, opts.dist, !e.deltaMode);
+    gestureRecorder?.wheel(
+      e,
+      step.tail
+        ? overOverlay
+          ? 'inertia-control'
+          : 'inertia'
+        : step.direction || (step.reset ? 'begin' : 'accumulate'),
+      roll.dy,
+    );
+    if (step.tail) return true;
+    clearTimeout(roll.end);
+    if (step.reset) {
       rebound(roll, false);
       roll.anim = null;
-      roll.dy = 0;
-      roll.fired = false;
       roll.video = activeVideo();
     }
-    roll.at = now;
-    roll.dy += dy;
-    clearTimeout(roll.end);
-    roll.end = setTimeout(() => {
-      rebound(roll, false);
+    if (!g?.axis) followVideo(roll, -roll.dy);
+    if (step.complete) {
+      if (pan.time) resetPan(false);
+      roll.released = !!(g || fingerSwipe);
+      // Until this point a small wheel packet may be touch-driver noise.
+      if (g) stop(true);
+      fingerSwipe = null;
+      rebound(roll, true);
       roll.anim = null;
-      roll.at = -Infinity;
-    }, 180);
-    if (!roll.fired) {
-      followVideo(roll, -roll.dy);
-      if (
-        Math.abs(roll.dy) >=
-        Math.max(24, opts.dist * (Math.abs(dy) / Math.max(8, Math.min(45, dt)) > 0.6 ? 0.58 : 1))
-      ) {
-        roll.fired = true;
-        rebound(roll, true);
+      roll.video = null;
+      turn(step.direction, e.target);
+    } else {
+      roll.end = setTimeout(() => {
+        rebound(roll, false);
         roll.anim = null;
-        turn(roll.dy > 0 ? 'next' : 'prev', e.target);
-      }
+        roll.video = null;
+      }, wheelIdleMs);
     }
     return true;
   }
@@ -791,19 +1001,58 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     return a.mode;
   }
   function speedWheel(e, now) {
-    if (now < speedTail) {
-      speedTail = now + 210;
+    if (now < speedTail && e.deltaY < 0) {
       return true;
     }
-    if (!g?.rate) return false;
+    // Some touch drivers emit tiny wheel deltas during a stationary press.
+    if (g?.speedStart && !g.moved && !g.holdTriggered && !e.deltaMode) {
+      g.wheelX = (g.wheelX || 0) + e.deltaX;
+      g.wheelY = (g.wheelY || 0) + e.deltaY;
+      if (Math.hypot(g.wheelX, g.wheelY) < 12) return true;
+    }
+    if (!g?.holdTriggered) return false;
     if (e.deltaY < 0 && -e.deltaY > Math.abs(e.deltaX)) {
-      if (g?.rate) lockSpeed(g);
+      lockSpeed(g);
       speedTail = now + 240;
     }
     return true;
   }
-  let fingerSwipe = null,
-    panUntil = 0;
+  let fingerSwipe = null;
+  // A real new contact is stronger evidence than a fixed debounce window.
+  // Retire the last wheel burst and any uncommitted animation at its boundary.
+  function resetPan(commitSeek = true) {
+    clearTimeout(pan.idle);
+    if (pan.slide) settlePanel(pan, false);
+    if (pan.mode === 'seek') screenSeek.end(pan.anchor, commitSeek);
+    Object.assign(pan, { time: 0, mode: null, anchor: null, fired: false, quiet: 0, x: 0, y: 0 });
+  }
+  function finishHorizontal(d) {
+    fingerSwipe = null;
+    // A driver may deliver a wheel tail and a touchend after pointerup.
+    // Mark this stroke consumed without blocking the next pointerdown.
+    resetPan();
+    resetRoll();
+    const now = performance.now();
+    Object.assign(pan, {
+      time: now,
+      firedAt: now,
+      x: d === 'right' ? 1 : -1,
+      fired: true,
+      released: true,
+    });
+  }
+  function cancelInput() {
+    feedTurns.cancel();
+    cancelWorksChange();
+    openedBy = null;
+    controlTap.reset();
+    stop(true);
+    resetPan(false);
+    resetRoll();
+    fingerSwipe = pinching = recent = block = null;
+    speedTail = multiUntil = 0;
+    screenSeek.cancel();
+  }
   function gestureTarget(t) {
     if (!t?.closest || t === host || t.closest('input,textarea,[contenteditable=true]'))
       return false;
@@ -812,34 +1061,138 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     const node = t.closest(area);
     return node && node.getBoundingClientRect().width > 210;
   }
+  function otherAxisTail(stream, at, now, delta) {
+    if (!stream.fired || now - at >= wheelIdleMs) return false;
+    return now - stream.firedAt < (stream.released ? wheelTailMs : 100) || Math.abs(delta) < 18;
+  }
+  const wheelFields =
+    'input,textarea,select,[contenteditable=true],[role=slider],[role=dialog],#relatedVideoCard';
+  function overWheelCard(t) {
+    return (
+      t !== host && t?.closest?.(area) && !t.closest(nativeTimeline) && !t.closest(wheelFields)
+    );
+  }
+  // Some previews use a card-sized link for entering a room. Only accept
+  // vertical scrolling on that surface. Taps and small controls stay native.
+  function feedCover(t) {
+    const cover = t.closest('a,button,[role=button]');
+    const card =
+      cover && t.closest('[data-e2e="feed-active-video"],[data-e2e="feed-item"],.dySwiperSlide');
+    if (!card) return false;
+    const r = cover.getBoundingClientRect();
+    const bounds = card.getBoundingClientRect();
+    return (
+      r.width >= Math.max(210, bounds.width / 2) && r.height >= Math.max(160, bounds.height / 2)
+    );
+  }
+  // During a card change the same wheel stroke can land on the timeline,
+  // bottom bar or bare feed. Letting those packets reach the page can turn
+  // a second video. Never extend the time window from an intercepted echo.
+  function wheelEcho(e, now) {
+    if (
+      !roll.fired ||
+      now - roll.firedAt > wheelTailMs ||
+      now - roll.at > 80 ||
+      e.deltaY * roll.dy <= 0 ||
+      Math.abs(e.deltaY) < Math.abs(e.deltaX)
+    )
+      return false;
+    const t = e.target;
+    if (
+      t === host ||
+      !t?.closest?.(area + ',' + list) ||
+      t.closest(wheelFields + ',' + playerPopups) ||
+      onComment(t) ||
+      inWorks(t)
+    )
+      return false;
+    gestureRecorder?.wheel(e, 'inertia-control');
+    return true;
+  }
   routeGesture = (e) => {
+    if (host.hidden) return false;
     if (guide.open) return e.type === 'wheel';
+    // Leave fresh interactions on native controls to the player.
+    if (
+      !g &&
+      !pinching &&
+      (e.type === 'touchstart' || e.type === 'wheel') &&
+      e.target?.closest?.(playerControls)
+    )
+      return e.type === 'wheel' && opts.on && !e.ctrlKey && wheelEcho(e, performance.now());
     if (opts.on && multi(e)) return true;
     if (!opts.on || e.ctrlKey) return false;
     const now = performance.now();
     if (e.type === 'wheel') {
-      if (speedWheel(e, now)) return true;
-      if (!gestureTarget(e.target) && !(pan.mode === 'seek' && now - pan.time < 200)) return false;
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) * 1.25) {
-        if (onComment(e.target) || inWorks(e.target) || e.target.closest('[data-e2e*="comment"]'))
+      if (speedWheel(e, now)) {
+        gestureRecorder?.wheel(e, 'hold');
+        return true;
+      }
+      const eligible = gestureTarget(e.target);
+      const vertical = Math.abs(e.deltaY) > Math.abs(e.deltaX) * 1.25;
+      // Once a vertical stroke has turned a video, its fading diagonal
+      // samples must not start a second, native scroll on the new card.
+      if (
+        !vertical &&
+        roll.fired &&
+        e.deltaY * roll.dy > 0 &&
+        Math.abs(e.deltaY) * 1.25 >= Math.abs(e.deltaX) &&
+        now - roll.at <= wheelIdleMs &&
+        pan.mode !== 'seek' &&
+        overWheelCard(e.target) &&
+        !onComment(e.target) &&
+        !inWorks(e.target)
+      ) {
+        // Keep measuring cadence so the next contact can be recognized
+        // even if the entire preceding tail was diagonal.
+        roll.period = wheelPeriod(roll.period, now - roll.at);
+        roll.at = now;
+        gestureRecorder?.wheel(e, eligible ? 'inertia' : 'inertia-control');
+        return true;
+      }
+      // A new card can put a link or button under an active scroll. Keep
+      // classifying that stream, including new strokes over the overlay.
+      // A full-card preview can also receive the first scroll after a pause.
+      const overOverlay =
+        vertical &&
+        !eligible &&
+        overWheelCard(e.target) &&
+        (now - roll.at <= (roll.fired ? wheelTailMs : wheelIdleMs) || feedCover(e.target));
+      if (!eligible && !overOverlay && !(pan.mode === 'seek' && now - pan.time < 200)) {
+        if (wheelEcho(e, now)) return true;
+        gestureRecorder?.wheel(e, 'excluded');
+        return false;
+      }
+      if (vertical) {
+        if (onComment(e.target) || inWorks(e.target) || e.target.closest('[data-e2e*="comment"]')) {
+          gestureRecorder?.wheel(e, 'sidebar');
           return false;
-        if (g) stop(true);
-        return verticalWheel(e, now);
+        }
+        if (
+          (g?.axis === 'x' && now - (g.sampleAt ?? g.start) < 400) ||
+          (fingerSwipe?.horizontal && now - fingerSwipe.sampleAt < 400) ||
+          otherAxisTail(pan, pan.time, now, e.deltaY) ||
+          (pan.mode === 'seek' && now - pan.time < wheelIdleMs)
+        ) {
+          gestureRecorder?.wheel(e, pan.mode === 'seek' ? 'seek' : 'horizontal-priority');
+          return true;
+        }
+        return verticalWheel(e, now, overOverlay);
       }
       if (!e.deltaX) return false;
-      if (
-        !pan.time ||
-        now - pan.time > 240 ||
-        (pan.fired && pan.x * e.deltaX < 0 && now - pan.time > 75)
-      ) {
-        if (pan.mode === 'seek') {
-          clearTimeout(pan.idle);
-          screenSeek.end(pan.anchor);
-        }
+      if (g?.axis === 'y' || fingerSwipe?.vertical || otherAxisTail(roll, roll.at, now, e.deltaX))
+        return true;
+      if (startsPan(pan, e, now)) {
+        resetPan();
         pan.anchor = g ? g.anchor : opts.scrub ? anchorFor(activeVideo(), e) : null;
         pan.mode = null;
       }
       const d = panDirection(pan, e, now, opts.dist * 0.6);
+      gestureRecorder?.wheel(
+        e,
+        pan.anchor ? 'seek' : d === null ? 'ambiguous' : 'horizontal',
+        pan.x,
+      );
       if (d === null) return false;
       if (pan.anchor) {
         pan.mode = 'seek';
@@ -854,47 +1207,44 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
         }, 200);
         return true;
       }
-      if (g?.slide) {
-        stop(false);
-        pan.fired = true;
+      // Small deltas often arrive between pointerdown and the final
+      // pointermove. Do not cancel that stroke unless the wheel actually wins.
+      if (!d) {
+        if (!pan.fired && !g && !fingerSwipe && worksPanel) {
+          movePanel(pan, -pan.x);
+          clearTimeout(pan.idle);
+          pan.idle = setTimeout(() => settlePanel(pan, false), wheelIdleMs);
+        }
         return true;
       }
-      if (g) stop(true);
-      if (!d && !pan.fired && !commentsBox && (pan.x > 0 || worksPanel) && !pan.slide) {
-        pan.t = e.target;
-        pan.start = now;
-      }
-      if (!commentsBox && !pan.fired && pan.t) movePanel(pan, -pan.x);
+      pan.released = !!(g || fingerSwipe);
+      resetRoll();
+      fingerSwipe = null;
       clearTimeout(pan.idle);
-      pan.idle = setTimeout(() => {
-        if (pan.slide) settlePanel(pan, false);
-        pan.slide = null;
-        pan.t = null;
-      }, 180);
-      if (d) {
-        panUntil = now + 400;
-        trace('横向滚动', d === 'right' ? '左滑' : '右滑');
-        if (pan.slide) {
-          settlePanel(pan, true);
-          pan.slide = null;
-          pan.t = null;
-        } else if (!commentGesture(d) && !dismissSwipe() && !inWorks(e.target)) turn(d, e.target);
-      }
+      trace('横向滚动', d === 'right' ? '左滑' : '右滑');
+      const owner = g?.slide ? g : pan;
+      const settled = owner.slide && settlePanel(owner, true);
+      if (g) stop(true);
+      if (!settled) turn(d, e.target);
       return true;
     }
     if (e.type === 'touchstart') {
       const p = e.touches[0];
-      fingerSwipe =
-        e.touches.length === 1 && gestureTarget(e.target)
-          ? {
-              anchor: g ? g.anchor : opts.scrub ? anchorFor(activeVideo(), p) : null,
-              t: e.target,
-              id: p.identifier,
-              x: p.clientX,
-              y: p.clientY,
-              start: now,
-            }
-          : null;
+      const eligible = e.touches.length === 1 && gestureTarget(e.target);
+      if (eligible) {
+        if (pan.time) resetPan();
+        resetRoll();
+      }
+      fingerSwipe = eligible
+        ? {
+            anchor: g ? g.anchor : opts.scrub ? anchorFor(activeVideo(), p) : null,
+            t: e.target,
+            id: p.identifier,
+            x: p.clientX,
+            y: p.clientY,
+            start: now,
+          }
+        : null;
       return false;
     }
     const f = fingerSwipe;
@@ -904,76 +1254,101 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
       fingerSwipe = null;
       return false;
     }
-    const pt = [...e.changedTouches].find((p) => p.identifier === f.id);
+    let pt = [...e.changedTouches].find((p) => p.identifier === f.id);
     if (!pt) return false;
+    // Some drivers report the initial coordinate again at lift. Use only
+    // the latest move, so deliberately sliding back still cancels a swipe.
+    if (e.type === 'touchmove') {
+      f.sample = pt;
+      f.sampleAt = now;
+    } else if (f.sample && now - f.sampleAt < 120 && pt.clientX === f.x && pt.clientY === f.y) {
+      pt = f.sample;
+    }
     const dx = pt.clientX - f.x,
       dy = pt.clientY - f.y;
     const horizontal = Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.12;
     if (e.type === 'touchmove') {
-      if (g?.rate) {
-        if (dy > 42 && Math.abs(dy) > Math.abs(dx)) lockSpeed(g);
+      if (g?.holdTriggered) {
+        checkLock(g, pt);
         return false;
       }
-      if (g?.axis === 'x' || g?.slide || f.slide) return false;
+      f.horizontal = horizontal;
+      f.vertical = Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.12;
+      if (g?.axis === 'x' || g?.slide) return false;
       if (!g && horizontal && horizontalMode(f, dx) === 'seek') return true;
-      if (horizontal && !g?.rate && e.cancelable) e.preventDefault();
-      if (
-        horizontal &&
-        Math.abs(dx) > Math.max(32, opts.dist * 0.8) &&
-        worksPanel &&
-        !g?.rate &&
-        now - last >= 280
-      ) {
-        if (g) stop(true);
-        fingerSwipe = null;
-        trace('触屏', dx < 0 ? '左滑收起' : '右滑收起');
-        closeWorks();
-        return true;
-      }
+      if (horizontal && !g?.holdTriggered && e.cancelable) e.preventDefault();
       return false;
     }
     fingerSwipe = null;
-    if (!g && f.anchor && (f.mode === 'seek' || horizontal) && horizontalMode(f, dx) === 'seek') {
-      screenSeek.end(f.anchor);
+    if (f.anchor && !g?.holdTriggered && (f.mode === 'seek' || g?.mode === 'seek' || horizontal)) {
+      if (g?.anchor) {
+        g.cx = pt.clientX;
+        g.cy = pt.clientY;
+        g.moved = true;
+        horizontalMode(g, dx);
+        stop(false);
+      } else {
+        horizontalMode(f, dx);
+        screenSeek.end(f.anchor);
+      }
       return true;
+    }
+    // Touch-only drivers and cancelled pointer streams can skip pointerup.
+    if (
+      Math.abs(dy) > Math.abs(dx) &&
+      !g?.holdTriggered &&
+      !g?.drawer &&
+      !g?.slide &&
+      !g?.mode &&
+      !onComment(f.t) &&
+      !inWorks(f.t)
+    ) {
+      const vertical = swipe(dx, dy, now - f.start, opts.dist);
+      gestureRecorder?.write('decision', {
+        via: 'touch',
+        dx: Math.round(dx),
+        dy: Math.round(dy),
+        dt: Math.round(now - f.start),
+        result: vertical || 'below-threshold',
+      });
+      if (vertical) {
+        if (g) stop(true);
+        finishVertical(vertical, f.t);
+        return true;
+      }
     }
     const d = swipe(dx, dy, now - f.start, opts.dist * 0.8);
-    if (g?.slide) {
-      stop(false);
-      return true;
-    }
-    if (!horizontal || !d || g?.rate || now < panUntil || now - last < 280) return false;
+    if (!horizontal || !d || g?.holdTriggered) return false;
+    const settled = g?.slide && settlePanel(g, true);
     if (g) stop(true);
+    finishHorizontal(d);
+    if (settled) return true;
     trace('触屏', dx < 0 ? '左滑' : '右滑');
-    if (!commentGesture(d) && !dismissSwipe() && !inWorks(f.t)) turn(d, f.t);
+    turn(d, f.t);
     return true;
   };
 
   function turn(dir, t) {
-    const vert = dir === 'prev' || dir === 'next',
-      now = performance.now();
-    if (now - last < (vert ? 330 : 230)) return;
-    if (!vert && (commentGesture(dir) || dismissSwipe())) return;
+    const vert = dir === 'prev' || dir === 'next';
     if (vert) {
+      cancelWorksChange();
+      openedBy = null;
       resetZoom();
-      $('#zoom b').textContent = '1×';
       if (cleanBox) clean(false);
-    }
-    if (!vert) {
+      return feedTurns.request(dir, t);
+    } else {
+      feedTurns.cancel();
+      // Classify the drawer once for all three input paths. A nickname click
+      // toggles the site panel, so never repeat this decision in the caller.
+      if (commentGesture(dir) || dismissSwipe() || inWorks(t)) return;
       const scope = t.closest(active + ', [data-e2e="feed-item"]') || t.closest('.xgplayer');
       const photos = scope?.querySelector('img[src*="aweme-images"],img[src*="aweme_images"]');
-      if (!photos || worksTab()) {
-        last = now;
-        // 'right' is the next slide key, generated by a leftward finger motion.
-        return showWorks(t, dir === 'right');
-      }
+      if (!photos) return showWorks(t);
     }
-    last = now;
-    const arrow = vert && find('[data-e2e="video-switch-' + dir + '-arrow"]');
-    if (arrow) {
-      arrow.click();
-      return;
-    }
+    sendKey(dir, t);
+  }
+  function sendKey(dir, t) {
+    if (t.isConnected === false) t = find(active) || activeVideo() || document;
     const [key, num] = {
       prev: ['ArrowUp', 38],
       next: ['ArrowDown', 40],
@@ -993,66 +1368,120 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
       );
   }
   let recent = null;
-  const holdMs = 1500;
+  function listenPress(type, handler) {
+    pressHandlers[type] = handler;
+  }
+  function reportPress(a, status) {
+    trace(
+      a.secondary ? '右键' : '按压',
+      status + ' ' + Math.round(performance.now() - a.start) + 'ms',
+    );
+  }
+  function armPress(a) {
+    a.src = a.video.currentSrc;
+    reportPress(a, '开始');
+    a.timer = setTimeout(() => startFast(a), a.delay ?? holdMs);
+  }
+  // Mac touch drivers can withhold the mouse button until native long-click
+  // recognition. Estimate this invisible time only for secondary-only input.
+  // Leave a short debounce window for brief secondary clicks.
+  function secondaryDelay(e) {
+    return /^Mac/.test(globalThis.navigator?.platform) &&
+      e.button === 2 &&
+      !e.ctrlKey &&
+      e.pointerType !== 'touch'
+      ? Math.max(100, holdMs - 750)
+      : holdMs;
+  }
   function speedStart(v, x, y) {
     const rect = (v.closest('.xgplayer') || v).getBoundingClientRect();
     const track = screenSeek.bounds();
-    const bounds = track || rect;
     if (y < Math.max(0, rect.top) || y >= (track ? track.top - seekBandHeight : rect.bottom - 47))
       return false;
-    const offset = x - bounds.left;
-    const side = (bounds.width * speedPercent) / 100;
-    return (
-      offset >= 0 && offset <= bounds.width && (offset <= side || offset >= bounds.width - side)
-    );
+    const offset = x - rect.left;
+    const side = (rect.width * speedPercent) / 100;
+    return offset >= 0 && offset <= rect.width && (offset <= side || offset >= rect.width - side);
+  }
+  const holdSlop = 26;
+  function checkLock(a, point) {
+    if (!a.boost || a.pinned) return;
+    const dy = point.clientY - a.fastY;
+    if (dy >= 32 && dy > Math.abs(point.clientX - a.fastX)) lockSpeed(a);
   }
   function startFast(a) {
+    if (a && g === a && a.video?.paused) reportPress(a, '视频暂停');
     if (
       !a ||
       g !== a ||
       !opts.on ||
       !a.speedStart ||
-      a.rate ||
+      a.holdTriggered ||
       a.moved ||
       !opts.speed ||
       !a.video ||
       a.video.paused ||
-      !a.video.isConnected
+      !a.video.isConnected ||
+      a.video.currentSrc !== a.src ||
+      a.video !== activeVideo()
     )
       return;
-    a.rate = a.video.playbackRate;
-    a.video.playbackRate = 2;
-    toast('快进  2× · 下滑锁定', 60000);
+    if (a.kind === 'touch') fingerSwipe = null;
+    // Consume this press through release, including any trailing drag or wheel.
+    if (locked && (locked.v !== a.video || !ownsSpeed(locked))) unlock();
+    a.holdTriggered = true;
+    if (locked) {
+      unlock();
+      a.restored = true;
+      reportPress(a, '解锁');
+      toast('已恢复原速');
+      return;
+    }
+    reportPress(a, opts.rate + '×');
+    a.fastX = a.cx;
+    a.fastY = a.cy;
+    a.boost = applySpeed(a.video, opts.rate);
+    toast('快进  ' + opts.rate + '× · 下滑锁定', 60000);
   }
   function nearPress(a, e) {
     return a && Math.hypot(a.x - e.clientX, a.y - e.clientY) < 38;
   }
-  // A Mac touchscreen can deliver only a secondary click, with no preceding
-  // primary pointer. In that case there may be no physical release event.
-  function videoAt(t, x, y) {
+  function pressAt(t, point) {
+    const { clientX: x, clientY: y, pointerId: id, pointerType: kind } = point;
+    return { t, x, y, cx: x, cy: y, id, kind, start: performance.now() };
+  }
+  // A photo carousel is a valid swipe target even without a video.
+  function playerAt(t, y) {
     if (!t?.closest || t === host || t.closest(exclude)) return null;
-    const areaNode = t.closest(area);
-    if (!areaNode) return null;
-    const r = areaNode.getBoundingClientRect();
+    const node = t.closest(area);
+    if (!node) return null;
+    const r = node.getBoundingClientRect();
     if (r.width < 210 || r.height < 185 || y > r.bottom - 47) return null;
-    for (let n = t; n && n !== areaNode; n = n.parentElement) {
+    for (let n = t; n && n !== node; n = n.parentElement) {
       if (n.scrollHeight > n.clientHeight + 5 && /auto|scroll/.test(getComputedStyle(n).overflowY))
         return null;
     }
-    if (areaNode.matches('video')) return areaNode;
-    return playing(areaNode) || playing(t.closest(active + ',.xgplayer') || areaNode);
+    if (node.matches('video')) return { video: node };
+    let video = playing(node);
+    if (!video) {
+      const parent = t.closest(active + ',.xgplayer');
+      if (parent && parent !== node) video = playing(parent);
+    }
+    return { video };
   }
   // Only a continuous press can establish the hold duration. A context
   // menu event alone is not evidence that a finger is still down.
   guardHoldMenu = (e) => {
-    if (e.shiftKey || !opts.speed || !opts.on) return false;
+    if (host.hidden || e.shiftKey || !opts.speed || !opts.on) return false;
     const up = e.type === 'pointerup' || e.type === 'mouseup';
     if (g?.video) {
-      if (up && (g.secondary || (g.id === e.pointerId && e.buttons === 0))) stop(true);
+      if (up && (g.secondary || (g.id === e.pointerId && e.buttons === 0))) {
+        if (g.holdTriggered) checkLock(g, e);
+        stop(true);
+      }
       return true;
     }
     if (recent && performance.now() < recent.until && nearPress(recent, e)) return true;
-    const video = videoAt(e.target, e.clientX, e.clientY);
+    const video = playerAt(e.target, e.clientY)?.video;
     if (!video) return false;
     if (
       !g &&
@@ -1060,18 +1489,13 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
       speedStart(video, e.clientX, e.clientY)
     ) {
       const a = (g = {
+        ...pressAt(e.target, e),
         video,
-        t: e.target,
         secondary: true,
+        delay: secondaryDelay(e),
         speedStart: true,
-        id: e.pointerId,
-        x: e.clientX,
-        y: e.clientY,
-        cx: e.clientX,
-        cy: e.clientY,
-        start: performance.now(),
       });
-      a.timer = setTimeout(() => startFast(a), holdMs);
+      armPress(a);
     }
     return true;
   };
@@ -1079,15 +1503,31 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     if (!g) return;
     const a = g;
     g = null;
+    if (a.speedStart)
+      reportPress(
+        a,
+        a.restored
+          ? '恢复'
+          : a.pinned
+            ? '锁定'
+            : a.holdTriggered
+              ? '松开'
+              : a.moved
+                ? '移动'
+                : cancel
+                  ? '中断'
+                  : '释放',
+      );
     clearTimeout(a.timer);
-    if (a.rate || (!a.moved && a.video && performance.now() - a.start > 125)) {
+    if (a.captureTimer) clearTimeout(a.captureTimer);
+    if (a.holdTriggered || (!a.moved && a.video && performance.now() - a.start > 125)) {
       recent = { x: a.x, y: a.y, until: performance.now() + 650 };
     }
-    if (a.rate && !a.pinned) {
-      a.video.playbackRate = a.rate;
+    if (a.boost && !a.pinned) {
+      restoreSpeed(a.boost);
       tip.hidden = true;
     }
-    if (a.moved || a.rate) {
+    if (a.moved || a.holdTriggered) {
       block = { x: a.cx, y: a.cy, until: performance.now() + 430 };
       const dx = a.cx - a.x,
         dy = a.cy - a.y;
@@ -1104,9 +1544,27 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
         opts.dist * (Math.abs(dx) > Math.abs(dy) ? 0.78 : 1),
         velocity,
       );
+      gestureRecorder?.write('decision', {
+        via: 'pointer',
+        dx: Math.round(dx),
+        dy: Math.round(dy),
+        dt: Math.round(performance.now() - a.start),
+        result: a.holdTriggered
+          ? 'hold'
+          : cancel
+            ? 'cancel'
+            : a.drawer
+              ? 'sidebar'
+              : d || 'below-threshold',
+      });
       rebound(a, !!d && !cancel);
-      if (settlePanel(a, !cancel && (d === 'left' || d === 'right'))) return;
-      if (!cancel && !a.rate) {
+      const horizontal = !cancel && !a.holdTriggered && (d === 'left' || d === 'right');
+      if (horizontal) finishHorizontal(d);
+      if (settlePanel(a, horizontal)) {
+        if (horizontal) trace('作品列表', '滑动收起');
+        return;
+      }
+      if (!cancel && !a.holdTriggered) {
         if (a.comment) {
           if (d === 'left') closeComments();
           return;
@@ -1114,183 +1572,216 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
         if (a.drawer) {
           if (d === 'left' || d === 'right') {
             trace('作品列表', d === 'right' ? '左滑' : '右滑');
-            closeWorks();
+            dismissSwipe();
           }
         } else if (d) {
           if (d === 'left' || d === 'right')
             trace(a.kind === 'touch' ? '触屏' : '指针', d === 'right' ? '左滑' : '右滑');
-          turn(d, a.t);
+          if (d === 'next' || d === 'prev') finishVertical(d, a.t);
+          else turn(d, a.t);
         }
       }
     }
   }
-  window.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (e.target === host) return;
-      if (e.button !== 0 || e.ctrlKey) return;
-      if (e.button === 0) {
-        recent = null;
-      }
-      menu(false);
-      if (pan.mode === 'seek') {
-        clearTimeout(pan.idle);
-        screenSeek.end(pan.anchor);
-        pan.time = 0;
-        pan.mode = null;
-      }
-      if (g) stop(true);
-      block = null;
-      const t = e.target;
-      if (!opts.on || !e.isPrimary || e.button !== 0 || !t.closest || pinching) return;
-      if (onComment(t) && !t.closest('input,textarea,[contenteditable=true]')) {
-        g = {
-          t,
-          comment: true,
-          drawer: true,
-          id: e.pointerId,
-          x: e.clientX,
-          y: e.clientY,
-          cx: e.clientX,
-          cy: e.clientY,
-          start: performance.now(),
-        };
-        return;
-      }
-      if (inWorks(t) && !t.closest('input,textarea,[contenteditable=true]')) {
-        g = {
-          t,
-          drawer: true,
-          id: e.pointerId,
-          x: e.clientX,
-          y: e.clientY,
-          cx: e.clientX,
-          cy: e.clientY,
-          start: performance.now(),
-        };
-        return;
-      }
-      if (t.closest(exclude)) return;
-      const player = t.closest(area);
-      if (!player) return;
-      for (let n = t; n && n !== player; n = n.parentElement)
-        if (
-          n.scrollHeight > n.clientHeight + 5 &&
-          /auto|scroll/.test(getComputedStyle(n).overflowY)
-        )
-          return;
-      const r = player.getBoundingClientRect();
-      if (r.width < 210 || r.height < 185 || e.clientY > r.bottom - 47) return;
-      const video = player.matches('video')
-        ? player
-        : playing(player) || playing(t.closest(active + ',.xgplayer') || player);
-      const a = (g = {
-        anchor: opts.scrub ? anchorFor(video, e) : null,
-        t,
-        video,
-        kind: e.pointerType,
-        id: e.pointerId,
-        x: e.clientX,
-        y: e.clientY,
-        cx: e.clientX,
-        cy: e.clientY,
-        start: performance.now(),
-      });
-      if (opts.speed && video) {
-        a.speedStart = speedStart(video, a.x, a.y);
-        if (a.speedStart) a.timer = setTimeout(() => startFast(a), holdMs);
-        if (e.pointerType === 'touch')
-          try {
-            t.setPointerCapture(e.pointerId);
-          } catch {}
-      }
-    },
-    true,
-  );
+  listenPress('pointerdown', (e) => {
+    // Marking a stall must not cancel the very turn being observed.
+    if (gestureRecorder && e.target === host && e.composedPath?.().includes($('#logMark'))) return;
+    if (e.target === host || e.target?.closest?.(exclude)) feedTurns.cancel();
+    if (host.hidden || e.target === host) return;
+    if (e.button !== 0 || e.ctrlKey) return;
+    recent = null;
+    trace('按下', e.pointerType || '指针');
+    menu(false);
+    if (pan.time) resetPan();
+    resetRoll();
+    if (g) stop(true);
+    block = null;
+    const t = e.target;
+    if (!opts.on || !e.isPrimary || !t.closest || pinching) return;
+    if (t.closest(playerControls)) return;
+    const comment = onComment(t);
+    if ((comment || inWorks(t)) && !t.closest('input,textarea,[contenteditable=true]')) {
+      feedTurns.cancel();
+      g = { ...pressAt(t, e), comment, drawer: true };
+      return;
+    }
+    const player = playerAt(t, e.clientY);
+    if (!player) return;
+    const { video } = player;
+    const a = (g = {
+      ...pressAt(t, e),
+      anchor: opts.scrub ? anchorFor(video, e) : null,
+      video,
+    });
+    if (!video) trace('按下', '未找到视频');
+    if (opts.speed && video) {
+      a.speedStart = !a.anchor && speedStart(video, a.x, a.y);
+      if (a.speedStart) armPress(a);
+      else trace('按下', a.anchor ? '进度区' : '非两侧');
+      if (e.pointerType === 'touch')
+        try {
+          t.setPointerCapture(e.pointerId);
+        } catch {}
+    }
+  });
   // Keep the touch end available even when a native long press cancels the pointer.
-  let finger = null;
-  window.addEventListener(
-    'touchstart',
-    (e) => {
-      if (!g?.video || !opts.speed || e.touches.length !== 1) return;
-      finger = e.touches[0].identifier;
-    },
-    { capture: true, passive: true },
-  );
-  function releaseFinger(e) {
-    if (finger === null || ![...e.changedTouches].some((t) => t.identifier === finger)) return;
-    finger = null;
-    if (g?.rate || (g?.speedStart && !g.moved)) {
-      if (g.rate && e.cancelable) e.preventDefault();
-      stop(true);
-    }
+  // Only retain a cancelled pointer while a matching touch is still live.
+  function hasFinger(a) {
+    return a?.finger != null && a.speedStart && (!a.moved || a.holdTriggered);
   }
-  window.addEventListener('touchend', releaseFinger, { capture: true, passive: false });
-  window.addEventListener('touchcancel', releaseFinger, true);
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      if (!g || g.id !== e.pointerId) return;
-      const now = performance.now(),
-        dt = Math.max(1, now - (g.sampleAt || g.start));
-      const vx = e.clientX - g.cx,
-        vy = e.clientY - g.cy;
-      g.velocity = 0.62 * ((Math.abs(vx) > Math.abs(vy) ? vx : vy) / dt) + 0.38 * (g.velocity || 0);
-      g.sampleAt = now;
-      const dx = (g.cx = e.clientX) - g.x,
-        dy = (g.cy = e.clientY) - g.y;
-      if (!g.moved && Math.hypot(dx, dy) < 15) return;
-      g.moved = true;
-      clearTimeout(g.timer);
-      if (g.rate) {
-        if (dy > 42 && Math.abs(dy) > Math.abs(dx) * 1.2) lockSpeed(g);
-        return;
-      }
-      if (g.secondary) return;
-      if (
-        !g.axis &&
-        Math.max(Math.abs(dx), Math.abs(dy)) > 1.22 * Math.min(Math.abs(dx), Math.abs(dy))
-      )
-        g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if (!g.axis || (g.drawer && g.axis === 'y')) return;
+  listenPress('touchstart', (e) => {
+    if (host.hidden || !opts.on || !opts.speed || e.touches.length !== 1 || pinching) return;
+    const pt = e.touches[0];
+    if (!g) {
+      // Some touchscreen drivers deliver only TouchEvents.
+      if (onComment(e.target) || inWorks(e.target)) return;
+      const x = pt.clientX,
+        y = pt.clientY;
+      const video = playerAt(e.target, y)?.video;
+      if (!video || !speedStart(video, x, y)) return;
+      const a = (g = {
+        ...pressAt(e.target, pt),
+        video,
+        kind: 'touch',
+        touchOnly: true,
+        speedStart: true,
+      });
+      armPress(a);
+    }
+    if (g.speedStart && nearPress(g, pt)) g.finger = pt.identifier;
+  });
+  listenPress('touchmove', (e) => {
+    if (!hasFinger(g)) return;
+    const pt = [...e.changedTouches].find((t) => t.identifier === g.finger);
+    if (!pt) return;
+    if (g.touchOnly || g.holdTriggered) {
+      g.cx = pt.clientX;
+      g.cy = pt.clientY;
+    }
+    if (g.holdTriggered) {
+      checkLock(g, pt);
       if (e.cancelable) e.preventDefault();
-      if (g.axis === 'x') {
-        if (horizontalMode(g, dx) === 'swipe') movePanel(g, dx);
-      } else followVideo(g, dy);
-    },
-    { capture: true, passive: false },
-  );
-  window.addEventListener(
-    'pointerup',
-    (e) => {
-      if (g?.id === e.pointerId) {
-        if (g.rate && e.clientY - g.y > 42 && e.clientY - g.y > Math.abs(e.clientX - g.x))
-          lockSpeed(g);
-        if (!g.rate && g.anchor && g.axis !== 'y' && Number.isFinite(e.clientX)) {
-          const dx = e.clientX - g.x;
-          if (
-            g.mode === 'seek' ||
-            (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(e.clientY - g.y) * 1.22)
-          ) {
-            g.cx = e.clientX;
-            g.cy = e.clientY;
-            g.moved = true;
-            horizontalMode(g, dx);
-          }
-        }
-        if (Number.isFinite(e.clientX) && !g.moved && Math.abs(e.clientX - g.x) > 22) {
+    } else if (Math.hypot(pt.clientX - g.x, pt.clientY - g.y) >= holdSlop) {
+      clearTimeout(g.timer);
+      reportPress(g, '触摸移动');
+      g.speedStart = false;
+      if (g.touchOnly) stop(true);
+    }
+  });
+  function releaseFinger(e) {
+    if (!hasFinger(g)) return;
+    const pt = [...e.changedTouches].find((t) => t.identifier === g.finger);
+    if (!pt) return;
+    if (g.holdTriggered && e.type !== 'touchcancel') {
+      checkLock(g, pt);
+      if (e.cancelable) e.preventDefault();
+    }
+    stop(true);
+  }
+  listenPress('touchend', releaseFinger);
+  listenPress('touchcancel', releaseFinger);
+  listenPress('pointermove', (e) => {
+    if (!g || g.id !== e.pointerId) return;
+    const now = performance.now(),
+      dt = Math.max(1, now - (g.sampleAt || g.start));
+    if (g.speedStart && !g.moved && !g.holdTriggered && now - g.start >= (g.delay ?? holdMs))
+      startFast(g);
+    const vx = e.clientX - g.cx,
+      vy = e.clientY - g.cy;
+    g.velocity = 0.62 * ((Math.abs(vx) > Math.abs(vy) ? vx : vy) / dt) + 0.38 * (g.velocity || 0);
+    g.sampleAt = now;
+    const dx = (g.cx = e.clientX) - g.x,
+      dy = (g.cy = e.clientY) - g.y;
+    if (!g.moved && Math.hypot(dx, dy) < (g.speedStart ? holdSlop : 15)) return;
+    g.moved = true;
+    clearTimeout(g.timer);
+    if (g.holdTriggered) {
+      checkLock(g, e);
+      return;
+    }
+    if (g.secondary) return;
+    if (
+      !g.axis &&
+      Math.max(Math.abs(dx), Math.abs(dy)) > 1.22 * Math.min(Math.abs(dx), Math.abs(dy))
+    )
+      g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (!g.axis || (g.drawer && g.axis === 'y')) return;
+    if (e.cancelable) e.preventDefault();
+    if (g.axis === 'x') {
+      if (horizontalMode(g, dx) === 'swipe') movePanel(g, dx);
+    } else followVideo(g, dy);
+  });
+  listenPress('pointerup', (e) => {
+    if (g?.id === e.pointerId) {
+      if (g.holdTriggered) checkLock(g, e);
+      if (!g.holdTriggered && g.anchor && g.axis !== 'y' && Number.isFinite(e.clientX)) {
+        const dx = e.clientX - g.x;
+        if (
+          g.mode === 'seek' ||
+          (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(e.clientY - g.y) * 1.22)
+        ) {
           g.cx = e.clientX;
           g.cy = e.clientY;
           g.moved = true;
+          horizontalMode(g, dx);
         }
-        stop(false);
       }
-    },
-    true,
-  );
-  window.addEventListener('pointercancel', () => stop(true), true);
-  window.addEventListener('blur', () => stop(true));
-  document.addEventListener('visibilitychange', () => stop(true));
+      // Use the final vertical sample when move events were coalesced.
+      if (
+        !g.holdTriggered &&
+        !g.mode &&
+        !g.slide &&
+        Number.isFinite(e.clientY) &&
+        Math.abs(e.clientY - g.y) >
+          Math.max(22, Math.abs(g.cy - g.y), Math.abs(e.clientX - g.x) * 1.23)
+      ) {
+        g.cx = e.clientX;
+        g.cy = e.clientY;
+        g.moved = true;
+      }
+      // A short initial move can be the only one delivered before release.
+      // Prefer the longer horizontal sample, just like the vertical path.
+      if (
+        !g.holdTriggered &&
+        !g.mode &&
+        Number.isFinite(e.clientX) &&
+        Math.abs(e.clientX - g.x) >
+          Math.max(21, Math.abs(g.cx - g.x), Math.abs(e.clientY - g.y) * 1.23)
+      ) {
+        g.cx = e.clientX;
+        g.cy = e.clientY;
+        g.moved = true;
+      }
+      stop(false);
+    }
+  });
+  function pointerInterrupted(e) {
+    if (!g || g.id !== e.pointerId) return;
+    if (g.speedStart) reportPress(g, e.type);
+    if (hasFinger(g)) {
+      g.touchOnly = true;
+      return;
+    }
+    if (e.type === 'lostpointercapture' && !g.holdTriggered && !g.secondary) {
+      // A capture transfer is not a cancellation. Chrome on Mac can deliver
+      // the final coordinates only on the pointerup immediately following it.
+      const a = g;
+      clearTimeout(a.timer);
+      a.speedStart = false;
+      clearTimeout(a.captureTimer);
+      a.captureTimer = setTimeout(() => {
+        if (g === a) stop(true);
+      }, 350);
+      return;
+    }
+    stop(true);
+  }
+  listenPress('pointercancel', pointerInterrupted);
+  window.addEventListener('blur', cancelInput);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancelInput();
+    else layout();
+  });
   window.addEventListener(
     'dragstart',
     (e) => {
@@ -1298,18 +1789,14 @@ output{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10p
     },
     true,
   );
-  window.addEventListener(
-    'lostpointercapture',
-    (e) => {
-      if (g?.id === e.pointerId) stop(true);
-    },
-    true,
-  );
-  window.addEventListener('pagehide', () => stop(true));
+  listenPress('lostpointercapture', pointerInterrupted);
+  window.addEventListener('pagehide', cancelInput);
+  layout();
   for (const name of ['click', 'dblclick'])
     window.addEventListener(
       name,
       (e) => {
+        if (host.hidden || !opts.on || e.target?.closest?.(playerControls)) return;
         if (e.isTrusted && e.target !== host && performance.now() < multiUntil) {
           e.preventDefault();
           e.stopImmediatePropagation();
