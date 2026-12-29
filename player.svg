@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 446" width="640" height="446" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" fill="white" text-anchor="middle">
+  <title>抖音推荐页手势示意</title>
+  <desc>上下滑切换视频，左滑看作者作品。两侧长按 1.5 秒加速，下滑锁定。底部横拖调进度。</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#20212b"/><stop offset="1" stop-color="#090a0f"/></linearGradient>
+    <g id="hand" fill="#fbfcff" stroke="#11131e" stroke-width="2" stroke-linejoin="round">
+      <path d="M-6 23V0a6 6 0 0 1 12 0v15a5.5 5.5 0 0 1 11 0v4a5.5 5.5 0 0 1 11 1v3a5.5 5.5 0 0 1 11 1v12q0 13-9 24H3L-22 32c-5-7 1-13 8-9l8 6Z"/>
+    </g>
+    <g id="arrow" fill="none" stroke="#79f6d9" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="M0 0v-39m-12 12 12-12 12 12"/></g>
+  </defs>
+  <rect width="640" height="446" rx="18" fill="url(#bg)"/>
+  <g font-size="19" font-weight="600">
+    <text x="50" y="37" font-weight="800" font-size="24">抖音</text>
+    <text x="274" y="36" fill="#aaaab4">关注</text><text x="347" y="36">推荐</text>
+    <rect x="336" y="44" width="22" height="3" rx="1.5"/>
+    <path d="M598 31l9 9m-6-18a10 10 0 1 1-20 0 10 10 0 1 1 20 0" fill="none" stroke="white" stroke-width="3" transform="translate(0 3)"/>
+  </g>
+  <path d="M0 58H640" stroke="#ffffff15"/>
+  <path d="M0 58h128v285H0zm512 0h128v285H512z" fill="#72f6d5" opacity=".06"/>
+  <path d="M128 58v285M512 58v285" stroke="#77eed6" opacity=".33" stroke-dasharray="5 6"/>
+  <g transform="translate(64 141)">
+    <circle r="25" fill="#75f3d2" opacity=".13"/><circle r="17" fill="none" stroke="#75f3d2" stroke-width="2"/><use href="#hand" transform="scale(.72)"/>
+    <text y="76" font-size="24" font-weight="750" fill="#78f4d4">2×</text>
+    <text y="103" font-size="16">两侧长按 1.5 秒</text><text y="130" font-size="16" fill="#aceadb">↓ 下滑锁定</text>
+  </g>
+  <g transform="translate(312 175)">
+    <use href="#arrow" transform="translate(0 -30)"/>
+    <use href="#arrow" transform="translate(0 72) rotate(180)"/>
+    <use href="#arrow" transform="translate(-42 16) rotate(-90)"/>
+    <circle r="19" fill="#66edd4" opacity=".19"/><circle r="10" fill="#68eecf"/><use href="#hand"/>
+    <g font-size="19" font-weight="600">
+      <text x="0" y="-84">下一条</text><text x="0" y="140">上一条</text>
+      <text x="-121" y="10">作者</text><text x="-121" y="34">作品</text>
+    </g>
+  </g>
+  <g transform="translate(590 99)">
+    <circle r="22" fill="#525966" stroke="#fff" stroke-width="2"/>
+    <circle cy="-6" r="7"/><path d="M-13 13q1-12 13-12t13 12Z"/>
+    <circle cy="21" r="10" fill="#fe2c55"/><path d="M-5 21H5M0 16v10" stroke="white" stroke-width="2"/>
+    <path d="M0 87C-37 63-10 46 0 60C10 46 37 63 0 87" fill="#ff325c"/>
+    <path d="M-17 134a17 15 0 1 1 27 12l-1 7-8-4a17 15 0 0 1-18-15"/>
+    <path d="M-7 134h.1m7 0h.1m7 0h.1" stroke="#242733" stroke-width="4" stroke-linecap="round"/>
+    <path d="M0 180l6 12 13 2-10 9 3 13-12-6-12 6 3-13-10-9 13-2Z"/>
+  </g>
+  <g transform="translate(0 343)">
+    <rect width="640" height="46" fill="#173434"/>
+    <text x="320" y="30" font-size="19" font-weight="600" fill="#96f7df">↔　横拖快退或快进</text>
+    <path d="M22 48H618" stroke="#696a73" stroke-width="4" stroke-linecap="round"/>
+    <path d="M22 48H236" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="236" cy="48" r="7"/>
+    <path d="M23 67v20l17-10Z"/>
+    <text x="114" y="84" font-size="16" fill="#e1e3e6">00:36 / 01:40</text><text x="320" y="84" font-size="17" fill="#cbd3dc">点进度条定位</text>
+    <text x="557" y="84" font-size="17">倍速　清屏</text>
+  </g>
+</svg>
