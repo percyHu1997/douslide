@@ -1,0 +1,58 @@
+name: Publish tagged extension
+on:
+  push:
+    branches: [main]
+    paths: ['store/release-tag.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: version
+        run: |
+          tag=$(cat store/release-tag.txt)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ steps.version.outputs.tag }}
+          persist-credentials: false
+      - env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          test "$TAG" = "v$(node -p "require('./extension/manifest.json').version")"
+          node scripts/test.cjs
+          python3 scripts/package.py
+          sha256sum dist/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-package
+          path: dist/*.zip
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: extension-package
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          gh release create "$TAG" --verify-tag --title "抖滑 $TAG" \
+            --notes "下载 douslide-${TAG#v}.zip 并解压，在扩展管理页加载解压后的文件夹。打开抖音网页版，在「抖滑」菜单查看手势分区指南。支持上下滑切视频、左右两侧长按 1.5 秒进入 2 倍速、下滑锁定与分区调节进度。独立开发，非官方扩展。" \
+            "douslide-${TAG#v}.zip"
