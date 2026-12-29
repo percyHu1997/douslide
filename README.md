@@ -4,7 +4,7 @@
 
 **像用 iPad 一样，刷网页版抖音。**
 
-在触屏电脑上用手指上下滑动切换视频，长按两倍速、下滑锁定，左滑看作者作品。支持拖动进度条、双指缩放和清屏。独立开发，与抖音官方无关联。
+在触屏 Mac、Windows 平板等触屏电脑上，用手指上下滑动切换视频，长按两倍速、下滑锁定，左滑看作者作品。支持拖动进度条、双指缩放和清屏。独立开发，与抖音官方无关联。
 
 [![最新版本](https://img.shields.io/github/v/release/percyHu1997/douslide?label=Release&color=1b9382)](https://github.com/percyHu1997/douslide/releases/latest)
 [![GitHub 发布附件累计下载](https://img.shields.io/github/downloads/percyHu1997/douslide/total?label=Downloads&color=2177bc)](https://github.com/percyHu1997/douslide/releases)
@@ -96,7 +96,11 @@
 
 ## 抖音网页版触屏常见问题
 
-### Windows 平板、Surface 或 Mac 外接触摸屏怎么上下滑动切视频？
+### 触屏 Mac 怎么像 iPad 一样刷抖音？
+
+Mac 外接触摸屏后，先确认手指能在浏览器里滚动网页。用同一个 Chrome 个人资料安装抖滑，再打开抖音推荐页，从视频中间上滑。若只能点按，请在抖滑菜单查看「输入检测」，确认驱动是否传递了连续滑动事件。
+
+### Windows 平板、Surface 怎么上下滑动切视频？
 
 先打开单列普通视频，收起评论和作者作品，从画面中间上滑。如果网页只滚动，检查浏览器是否接收到触摸输入。[查看滑动排查步骤](https://percyhu1997.github.io/douslide/touch.html)
 
