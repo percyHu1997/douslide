@@ -2,6 +2,8 @@
 
 运行时没有第三方依赖。直接编辑 extension，重新加载扩展并刷新目标页面。无需打包即可调试。
 
+日常安装请参阅 [安装指南](INSTALL.md)。发布时同步检查 [AI 阅读索引](llms.txt) 的链接、清单权限和版本说明。
+
 ## 加载顺序
 
 - early.js 在 document_start 捕获右键、进度条及手势事件，调用之后注册的处理函数。
@@ -37,7 +39,7 @@ updates.js 在后台按需获取 GitHub 最新稳定版，检查版本号与已�
 git subtree push --prefix docs origin gh-pages
 ```
 
-下载按钮读取最新正式 Release 的 ZIP。若公共 API 暂时不可用，按钮降级为打开 GitHub 最新发布页。
+下载按钮读取最新正式 Release 的 ZIP。若公共 API 暂时不可用，按钮直接下载官网备用包 douslide.zip。
 
 ## 同步油猴版与官网
 
