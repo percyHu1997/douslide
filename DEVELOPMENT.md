@@ -38,3 +38,9 @@ git subtree push --prefix docs origin gh-pages
 ```
 
 下载按钮读取最新正式 Release 的 ZIP。若公共 API 暂时不可用，按钮降级为打开 GitHub 最新发布页。
+
+## 同步油猴版与官网
+
+更新手势后运行 `node scripts/userscript.cjs`。生成的脚本与扩展共用源文件，使用 GM 接口独立保存设置。发布前运行 `python3 scripts/package.py`，将 dist 下对应版本 ZIP 同步为 docs/douslide.zip，检查首页备用版本号，再运行 `node scripts/test.cjs`。发布后对比 GitHub Release 附件 SHA-256 与 Pages 备用包，并验证脚本和网站地图可直接打开。
+
+只在单列抖音推荐页启用一种版本。脚本实机测试覆盖首屏指南、刷新后设置、切换视频、长按锁定、相对拖动以及清除脚本设置。未验证的浏览器不得标记为已适配。

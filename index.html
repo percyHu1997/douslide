@@ -3,11 +3,40 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>抖滑 · 抖音网页版触屏手势助手</title>
+    <title>抖滑 - 抖音网页版触屏手势增强插件与油猴脚本</title>
     <meta
       name="description"
-      content="用触屏电脑刷抖音，滑动切换视频，长按两倍速，横拖调节进度。下载抖滑，查看 Chrome、Edge、360、QQ 等浏览器的安装指引。"
+      content="用触屏电脑刷抖音，上下滑动切换视频、长按两倍速、横拖微调进度、双指缩放。免费下载浏览器扩展或油猴脚本，查看 Chrome、Edge 等桌面浏览器安装教程。"
     />
+    <link rel="canonical" href="https://percyhu1997.github.io/douslide/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="抖滑 - 抖音网页版触屏手势增强插件与油猴脚本" />
+    <meta
+      property="og:description"
+      content="用触屏电脑刷抖音，上下滑动切换视频、长按两倍速、横拖微调进度、双指缩放。免费下载浏览器扩展或油猴脚本，查看 Chrome、Edge 等桌面浏览器安装教程。"
+    />
+    <meta property="og:url" content="https://percyhu1997.github.io/douslide/" />
+    <meta property="og:image" content="https://percyhu1997.github.io/douslide/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "抖滑 - 抖音网页版触屏手势增强插件与油猴脚本",
+        "url": "https://percyhu1997.github.io/douslide/",
+        "description": "用触屏电脑刷抖音，上下滑动切换视频、长按两倍速、横拖微调进度、双指缩放。免费下载浏览器扩展或油猴脚本，查看 Chrome、Edge 等桌面浏览器安装教程。",
+        "inLanguage": "zh-CN",
+        "mainEntity": {
+          "@type": "SoftwareApplication",
+          "name": "抖滑",
+          "applicationCategory": "BrowserApplication",
+          "operatingSystem": "Desktop Chromium",
+          "offers": { "@type": "Offer", "price": 0, "priceCurrency": "CNY" },
+          "downloadUrl": "https://percyhu1997.github.io/douslide/douslide.zip",
+          "image": "https://percyhu1997.github.io/douslide/share.png"
+        }
+      }
+    </script>
     <meta name="theme-color" content="#0c1016" />
     <link rel="icon" href="logo.png" />
     <link rel="stylesheet" href="site.css" />
@@ -24,11 +53,13 @@
     <main id="top">
       <section class="wrap hero">
         <div class="intro">
-          <div class="eyebrow"><i></i> 抖音网页版触屏助手</div>
+          <div class="eyebrow"><i></i> 抖音网页版触屏手势增强插件</div>
           <h1>在电脑上，<br />用手指<span>刷抖音</span></h1>
-          <p>上滑换视频，长按开倍速，横拖调进度。<br />为触屏电脑设计，适用于兼容扩展的桌面浏览器。</p>
+          <p>
+            上滑换视频，长按开倍速，横拖调进度。<br />为触屏电脑设计，适用于兼容扩展的桌面浏览器。
+          </p>
           <div class="actions">
-            <a class="primary download" href="https://github.com/percyHu1997/douslide/releases/latest"
+            <a class="primary download" href="douslide.zip" download
               ><svg
                 width="19"
                 height="19"
@@ -40,11 +71,13 @@
                 stroke-linejoin="round"
               >
                 <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
-              >下载抖滑 <span class="version"></span
-            ></a>
+              >下载 ZIP <span class="version">v1.9.1</span></a
+            >
             <a class="secondary" href="#install">安装教程 ↓</a>
           </div>
-          <div class="meta">免费使用　·　GitHub 发布　·　非官方扩展</div>
+          <div class="meta">
+            免费使用　·　非官方扩展　·　<a href="#script">安装油猴版</a><span id="totals"></span>
+          </div>
         </div>
         <div class="preview">
           <img
@@ -79,20 +112,49 @@
             <h3>双指操作</h3>
             <p>双指轻点切换清屏，张开或捏合缩放画面。</p>
             <a href="menu.png">查看抖滑菜单 ↗</a>
+            <details class="demo">
+              <summary>播放 15 秒手势示意</summary>
+              <video
+                controls
+                playsinline
+                muted
+                preload="none"
+                poster="share.png"
+                src="demo.mp4"
+                aria-label="滑动切换、长按、锁定、微调和打开作品的手势动画"
+              ></video>
+            </details>
           </div>
         </div>
       </section>
       <section id="install" class="wrap block">
         <div class="kicker">02　/　安装</div>
         <h2>把抖滑装进浏览器</h2>
-        <p>Chrome（macOS）已实测。其他桌面浏览器需支持 Manifest V3 和本地加载，双核浏览器请切换到极速模式。</p>
+        <p id="recommend">扩展版和油猴版选一种即可，同时开启可能重复触发手势。</p>
+        <div id="script" class="method">
+          <strong>已装篡改猴？</strong>　<a href="douslide.user.js">安装抖滑油猴脚本 ↗</a>
+          <p>
+            在脚本管理器中确认安装，再刷新抖音。若只看到代码，请检查<a
+              href="https://www.tampermonkey.net/faq.php?locale=zh&amp;q=Q209"
+              >用户脚本权限</a
+            >，或在管理器中新建脚本，粘贴完整代码并保存。脚本更新由管理器处理。
+          </p>
+        </div>
+        <h3>浏览器扩展版</h3>
+        <p>
+          Chrome（macOS）已实测。其他桌面浏览器需支持 Manifest V3
+          和本地加载，双核浏览器请切换到极速模式。
+        </p>
         <details class="domestic">
           <summary>360、QQ、搜狗、2345、夸克怎么装？</summary>
           <p><strong>360 安全 / 极速 X</strong>　从浏览器菜单查找「扩展管理」。</p>
           <p><strong>QQ / 2345 加速</strong>　查找「应用中心」或「扩展管理」。</p>
           <p><strong>搜狗高速</strong>　进入「应用中心」，选择「管理扩展程序」。</p>
           <p><strong>夸克 PC / 其他 Chromium 浏览器</strong>　在设置中搜索「扩展」。</p>
-          <p>以上版本尚未实测。用对应入口替代第 2 步，开启开发者模式。若没有加载本地文件夹的选项，当前版本无法按此方法安装。无需关闭安全防护。</p>
+          <p>
+            以上版本尚未实测。用对应入口替代第 2
+            步，开启开发者模式。若没有加载本地文件夹的选项，当前版本无法按此方法安装。无需关闭安全防护。
+          </p>
         </details>
         <div class="steps">
           <article>
@@ -104,9 +166,10 @@
             />
             <h3>1. 下载并解压</h3>
             <p>
-              <a class="download" href="https://github.com/percyHu1997/douslide/releases/latest"
-                >下载扩展 ZIP</a
-              >，解压到长期保留的文件夹。打开它应该直接看到 <code>manifest.json</code>。不要选择 Source code。
+              <a class="download" href="douslide.zip" download>下载扩展 ZIP</a
+              >，解压到长期保留的文件夹。打开它应该直接看到 <code>manifest.json</code>。不要选择
+              Source code。<br /><a href="douslide.zip" download>官网备用下载</a> ·
+              <a href="https://github.com/percyHu1997/douslide/releases/latest">GitHub 发布页</a>
             </p>
           </article>
           <article>
@@ -136,6 +199,24 @@
             </p>
           </article>
         </div>
+        <div class="method">
+          <strong>装好了？</strong>　<a
+            href="https://www.douyin.com/?recommend=1"
+            target="_blank"
+            rel="noopener"
+            >打开抖音自检 ↗</a
+          >
+          <p>
+            打开单列推荐视频，轻触画面唤出左上角「抖滑」，点开分区指南，再上滑一次。能换到下一条视频就说明滑动生效。
+          </p>
+          <details>
+            <summary>没有按钮，或提示找不到 manifest.json？</summary>
+            <p>
+              确认 ZIP 已解压，选择直接包含 manifest.json
+              的文件夹。启用扩展并允许其访问抖音，再刷新已打开的抖音标签页。使用脚本时检查管理器中是否启用「抖滑」。若一次跳过两条，请关闭重复安装的版本。
+            </p>
+          </details>
+        </div>
       </section>
       <section id="update" class="wrap block">
         <div class="kicker">03　/　更新</div>
@@ -143,18 +224,19 @@
           <div>
             <h2>有新版本，你来决定何时更新</h2>
             <p>
-              从 1.9.0 起，打开抖音时每天最多自动检查一次 GitHub
+              GitHub 扩展版从 1.9.0 起，打开抖音时每天最多自动检查一次 GitHub
               稳定版。发现新版，抖滑按钮亮起绿点，菜单顶部会显示版本号。可以在菜单里关闭自动检查或点「检查更新」。
             </p>
             <ol>
               <li>下载最新 ZIP 并解压，先备份原目录。</li>
               <li>
-                将新版文件放回原安装目录，保持文件夹路径不变。确认 <code>manifest.json</code> 没有多嵌套一层。
+                将新版文件放回原安装目录，保持文件夹路径不变。确认
+                <code>manifest.json</code> 没有多嵌套一层。
               </li>
               <li>在扩展管理页找到抖滑，点「重新加载」并刷新抖音。无需卸载，原有偏好会保留。</li>
             </ol>
             <div class="actions">
-              <a class="primary download" href="https://github.com/percyHu1997/douslide/releases/latest"
+              <a class="primary download" href="douslide.zip" download
                 >下载新版 <span class="version"></span></a
               ><a href="https://github.com/percyHu1997/douslide/releases">版本记录 ↗</a>
             </div>
@@ -166,6 +248,11 @@
       </section>
       <section class="wrap block faq">
         <h2>常见问题</h2>
+        <div class="topics">
+          <a href="touch.html">抖音网页版怎么用触摸屏上下滑动切视频？ ↗</a
+          ><a href="speed.html">电脑刷抖音怎么长按两倍速、下滑锁定？ ↗</a
+          ><a href="seek.html">抖音网页版触屏怎么拖进度条、精细快进？ ↗</a>
+        </div>
         <details>
           <summary>触屏长按或双指操作没有反应？</summary>
           <p>
